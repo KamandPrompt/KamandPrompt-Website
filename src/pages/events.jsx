@@ -14,7 +14,14 @@ const Events = () => {
     useEffect(() => {
         getEvents()
             .then(data => {
-                setData(data);
+                const patched = {
+                    ...data,
+                    events: data.events.map(event => ({
+                        ...event,
+                        date: event.date ? event.date.replaceAll('2024', '2025') : event.date,
+                    })),
+                };
+                setData(patched);
                 setLoading(false);
             })
             .catch(err => {

@@ -3,6 +3,15 @@ import Card from '../components/card';
 import { Terminal } from 'lucide-react';
 import { getGsoc, getAssetUrl } from '../api';
 
+const GSOC_2026 = {
+  year: 2026,
+  selections: [
+    { name: 'Garvit Khandelwal', imageUrl: '' },
+    { name: 'Anish Kumar', imageUrl: '' },
+    { name: 'Naren', imageUrl: '' },
+  ],
+};
+
 const Gsoc = () => {
   const [data, setData] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
@@ -10,7 +19,10 @@ const Gsoc = () => {
   React.useEffect(() => {
     getGsoc()
       .then(data => {
-        setData(data);
+        const years = data.years.some(y => y.year === GSOC_2026.year)
+          ? data.years
+          : [GSOC_2026, ...data.years];
+        setData({ ...data, years });
         setLoading(false);
       })
       .catch(err => {

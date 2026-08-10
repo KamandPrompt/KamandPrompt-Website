@@ -26,8 +26,11 @@ const Compete = () => {
             });
     }, []);
 
-    // Group competitions by category
+    // Group competitions by category (Cultural Fest excluded)
     const groupedCompetitions = data ? data.competitions.reduce((acc, item) => {
+        if (item.category.trim().toLowerCase().includes('cultural fest')) {
+            return acc;
+        }
         if (!acc[item.category]) {
             acc[item.category] = [];
         }

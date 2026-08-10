@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Card from '../components/card.jsx';
 import { Terminal } from 'lucide-react';
 import { getTeam, getAssetUrl } from '../api';
+import { applyRoleOverrides } from '../teamOverrides';
 
 const Teams = () => {
   const [teamData, setTeamData] = useState(null);
@@ -11,7 +12,7 @@ const Teams = () => {
     const fetchData = async () => {
       try {
         const data = await getTeam();
-        setTeamData(data);
+        setTeamData(applyRoleOverrides(data));
         setLoading(false);
       } catch (error) {
         console.error('Error fetching team data:', error);
@@ -38,10 +39,10 @@ const Teams = () => {
   }
 
   // Order roles for display
-  const roleOrder = ['Coordinator', 'Co coordinators', 'Mentor', 'Domain Leads', 'Core Member'];
-  const sortedRoles = teamData.roles.sort((a, b) => {
-    return roleOrder.indexOf(a.role) - roleOrder.indexOf(b.role);
-  });
+  const roleOrder = ['Coordinator', 'Co coordinators', 'Domain Leads', 'Core Member'];
+  const sortedRoles = teamData.roles
+    .filter((roleData) => roleData.role !== 'Mentor')
+    .sort((a, b) => roleOrder.indexOf(a.role) - roleOrder.indexOf(b.role));
 
   return (
     <div className="relative pt-24 min-h-screen w-full bg-black overflow-hidden flex flex-col items-center justify-center font-mono">
@@ -79,7 +80,6 @@ const Teams = () => {
                     role={member.designation}
                     linkedin={member.linkedin}
                     instagram={member.instagram}
-                    className={roleData.role === 'Mentor' ? 'max-w-[160px] sm:max-w-[200px]' : ''}
                   />
                 ))}
               </div>

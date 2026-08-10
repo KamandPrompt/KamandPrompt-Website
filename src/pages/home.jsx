@@ -4,6 +4,7 @@ import HeroSection from '../components/hero';
 import Carousel from '../components/carousel';
 import EatCodeRepeat from '../components/EatCodeRepeat';
 import ProjectShowcase from '../components/ProjectsShowcase';
+import InstituteApp from '../components/InstituteApp';
 
 const Home = () => {
   return (
@@ -40,6 +41,9 @@ const Home = () => {
 
       {/* Divider */}
       <div className="border-t border-white/20" />
+
+      {/* Institute App Section */}
+      <InstituteApp />
 
       {/* Projects Section */}
       <ProjectShowcase />

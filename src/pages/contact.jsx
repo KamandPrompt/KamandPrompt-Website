@@ -6,6 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { getTeam, getAssetUrl } from '../api';
+import { applyRoleOverrides } from '../teamOverrides';
+
+const COORDINATOR_PHONE = '+91 75977 59385';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -18,9 +21,10 @@ const Contact = () => {
   React.useEffect(() => {
     getTeam()
       .then(data => {
-        const coordRole = data.roles.find(r => r.role === 'Coordinator');
+        const overridden = applyRoleOverrides(data);
+        const coordRole = overridden.roles.find(r => r.role === 'Coordinator');
         if (coordRole && coordRole.members.length > 0) {
-          setCoordinator(coordRole.members[0]);
+          setCoordinator({ ...coordRole.members[0], phone: COORDINATOR_PHONE });
         }
       })
       .catch(err => console.error('Failed to load coordinator:', err));
@@ -42,7 +46,7 @@ const Contact = () => {
 
   const contactInfo = [
     { icon: Mail, label: 'EMAIL', value: 'pc@students.iitmandi.ac.in', href: 'mailto:pc@students.iitmandi.ac.in' },
-    { icon: Phone, label: 'PHONE', value: '+91 94185 39191', href: 'tel:+919418539191' },
+    { icon: Phone, label: 'PHONE', value: COORDINATOR_PHONE, href: 'tel:+917597759385' },
   ];
 
   const socialLinks = [
