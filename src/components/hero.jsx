@@ -30,8 +30,8 @@ const HeroSection = () => {
   }, [mouseX, mouseY]);
 
   const stats = [
-    { icon: Users, value: '50+', label: 'MEMBERS' },
-    { icon: Trophy, value: '15+', label: 'GSOC' },
+    { icon: Users, value: '100+', label: 'MEMBERS' },
+    { icon: Trophy, value: '25+', label: 'GSOC' },
     { icon: Code2, value: '20+', label: 'PROJECTS' },
   ];
 
