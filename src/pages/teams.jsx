@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Card from '../components/card.jsx';
 import { Terminal } from 'lucide-react';
 import { getTeam, getAssetUrl } from '../api';
@@ -58,6 +59,9 @@ const Teams = () => {
           <p className="text-white/50 max-w-2xl mx-auto text-lg">
             Meet the passionate individuals driving Kamand Prompt forward.
           </p>
+          <Link to="/alumni" className="inline-block mt-6 text-white underline underline-offset-4">
+            Meet the past teams
+          </Link>
         </div>
 
         <div className="flex flex-col items-center">

@@ -99,6 +99,30 @@ export const getEvents = () => fetchData('/events/events.json');
 export const getTeam = () => fetchData('/team/json/all_members.json');
 
 /**
+ * Fetch past teams and the hall of fame
+ */
+export const getAlumni = () => fetchData('/team/json/alumni.json');
+
+/**
+ * Fetch the list of blog posts, without their text
+ */
+export const getPosts = () => fetchData('/blog/posts.json');
+
+/**
+ * Fetch one blog post: its entry in posts.json plus its Markdown text
+ */
+export const getPost = (slug) => cached(`post ${slug}`, async () => {
+    const { posts } = await getPosts();
+    const post = posts.find((p) => p.slug === slug);
+    if (!post) return null;
+    const response = await fetch(`${BASE_URL}/blog/posts/${slug}.md`);
+    if (!response.ok) {
+        throw new Error(`Failed to fetch post ${slug}: ${response.status}`);
+    }
+    return { ...post, markdown: await response.text() };
+});
+
+/**
  * Fetch GSoC data
  */
 export const getGsoc = () => fetchData('/gsoc/gsoc.json');
@@ -173,6 +197,9 @@ export const preloadAllData = async (onProgress) => {
 export default {
     getEvents,
     getTeam,
+    getAlumni,
+    getPosts,
+    getPost,
     getGsoc,
     getCompete,
     getProjects,

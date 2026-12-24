@@ -137,7 +137,7 @@ const drawAtlas = (gl, box, dpr) => {
   atlas.width = box * GLYPHS.length;
   atlas.height = box;
   const ctx = atlas.getContext('2d');
-  ctx.font = `500 ${FONT_SIZE * dpr}px "JetBrains Mono", "Space Mono", monospace`;
+  ctx.font = `500 ${FONT_SIZE * dpr}px "JetBrains Mono", monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fff';

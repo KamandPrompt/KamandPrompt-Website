@@ -1,34 +1,33 @@
-import React, { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef } from 'react';
 
-const MagneticButton = ({ children, className = '', ...props }) => {
+// Leans towards the cursor and springs back when it leaves
+const MagneticButton = ({ children, style, ...props }) => {
     const ref = useRef(null);
-    const [position, setPosition] = useState({ x: 0, y: 0 });
 
-    const handleMouse = (e) => {
-        const { clientX, clientY } = e;
-        const { height, width, left, top } = ref.current.getBoundingClientRect();
-        const middleX = clientX - (left + width / 2);
-        const middleY = clientY - (top + height / 2);
-        setPosition({ x: middleX * 0.3, y: middleY * 0.3 });
+    const handleMove = (e) => {
+        const { left, top, width, height } = ref.current.parentElement.getBoundingClientRect();
+        const x = (e.clientX - (left + width / 2)) * 0.3;
+        const y = (e.clientY - (top + height / 2)) * 0.3;
+        ref.current.style.transform = `translate(${x}px, ${y}px)`;
     };
 
     const reset = () => {
-        setPosition({ x: 0, y: 0 });
+        ref.current.style.transform = '';
     };
 
     return (
-        <motion.button
-            ref={ref}
-            className={className}
-            onMouseMove={handleMouse}
-            onMouseLeave={reset}
-            animate={{ x: position.x, y: position.y }}
-            transition={{ type: 'spring', stiffness: 350, damping: 15, mass: 0.5 }}
-            {...props}
-        >
-            {children}
-        </motion.button>
+        <span className="inline-block" onMouseMove={handleMove} onMouseLeave={reset}>
+            <button
+                ref={ref}
+                style={{
+                    ...style,
+                    transition: 'transform 0.4s cubic-bezier(0.3, 1.8, 0.5, 1), background-color 0.2s, color 0.2s',
+                }}
+                {...props}
+            >
+                {children}
+            </button>
+        </span>
     );
 };
 

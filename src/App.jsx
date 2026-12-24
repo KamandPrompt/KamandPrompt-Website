@@ -15,6 +15,9 @@ const Compete = lazy(() => import('./pages/compete'));
 const Events = lazy(() => import('./pages/events'));
 const Resources = lazy(() => import('./pages/resources'));
 const Contact = lazy(() => import('./pages/contact'));
+const Alumni = lazy(() => import('./pages/alumni'));
+const Blog = lazy(() => import('./pages/blog'));
+const BlogPost = lazy(() => import('./pages/blog-post'));
 const NotFound = lazy(() => import('./pages/not-found'));
 
 const PageLoading = () => (
@@ -45,6 +48,9 @@ function App() {
                             <Route path="/events" element={<Events />} />
                             <Route path="/resources" element={<Resources />} />
                             <Route path="/contact" element={<Contact />} />
+                            <Route path="/alumni" element={<Alumni />} />
+                            <Route path="/blog" element={<Blog />} />
+                            <Route path="/blog/:slug" element={<BlogPost />} />
                             <Route path="*" element={<NotFound />} />
                         </Routes>
                     </Suspense>

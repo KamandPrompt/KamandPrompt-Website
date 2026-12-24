@@ -1,23 +1,41 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Menu, Terminal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
 import logo from '../assets/logo.svg';
-import TerminalWindow from './Terminal';
 import { INSTAGRAM_URL } from '../siteConfig';
+
+// Downloaded the first time it is needed; hovering a button that opens it gives a head start
+const loadTerminal = () => import('./Terminal');
+const TerminalWindow = lazy(loadTerminal);
+
+// Wide screens show the links in the header, so only smaller ones download the menu
+const loadMobileMenu = () => import('./MobileMenu');
+const MobileMenu = lazy(loadMobileMenu);
+
+const navItems = [
+  { name: 'HOME', path: '/home' },
+  { name: 'GSOC', path: '/gsoc' },
+  { name: 'TEAM', path: '/teams' },
+  { name: 'ALUMNI', path: '/alumni', menuOnly: true }, // linked from the team page on wide screens
+  { name: 'EVENTS', path: '/events' },
+  { name: 'COMPETE', path: '/compete' },
+  { name: 'RESOURCES', path: '/resources' },
+  { name: 'BLOG', path: '/blog' },
+  { name: 'CONTACT', path: '/contact' },
+];
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [wasMenuOpened, setWasMenuOpened] = useState(false);
+  const menuButtonRef = useRef(null);
   const [isTerminalOpen, setIsTerminalOpen] = useState(false);
+  const [wasTerminalOpened, setWasTerminalOpened] = useState(false);
+  // Both stay on the page once opened: the terminal keeps its history, and the menu can slide out
+  if (isTerminalOpen && !wasTerminalOpened) setWasTerminalOpened(true);
+  if (isOpen && !wasMenuOpened) setWasMenuOpened(true);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -25,6 +43,11 @@ const Header = () => {
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Fetch the menu right after the page shows, so it opens without a wait
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 1279px)').matches) loadMobileMenu();
   }, []);
 
   // Press ` anywhere outside a text field to open the terminal
@@ -38,16 +61,6 @@ const Header = () => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-
-  const navItems = [
-    { name: 'HOME', path: '/home' },
-    { name: 'GSOC', path: '/gsoc' },
-    { name: 'TEAM', path: '/teams' },
-    { name: 'EVENTS', path: '/events' },
-    { name: 'COMPETE', path: '/compete' },
-    { name: 'RESOURCES', path: '/resources' },
-    { name: 'CONTACT', path: '/contact' },
-  ];
 
   return (
     <>
@@ -65,6 +78,8 @@ const Header = () => {
             <button
               type="button"
               onClick={() => setIsTerminalOpen(true)}
+              onPointerEnter={loadTerminal}
+              onFocus={loadTerminal}
               aria-label="Kamand Prompt, open terminal"
               className="flex items-center space-x-3 group cursor-pointer select-none"
             >
@@ -80,13 +95,13 @@ const Header = () => {
 
             {/* Desktop Navigation */}
             <nav className="hidden xl:flex items-center space-x-1">
-              {navItems.map((item) => (
+              {navItems.filter((item) => !item.menuOnly).map((item) => (
                 <NavLink
                   key={item.name}
                   to={item.path}
                   className={({ isActive }) =>
                     cn(
-                      'relative px-4 py-2 text-sm font-bold tracking-wider transition-all duration-200',
+                      'relative px-3 py-2 text-sm font-bold tracking-wider transition-all duration-200',
                       'hover-underline',
                       isActive
                         ? 'text-white'
@@ -105,6 +120,8 @@ const Header = () => {
                 size="sm"
                 className="hidden sm:inline-flex px-3"
                 onClick={() => setIsTerminalOpen(true)}
+                onPointerEnter={loadTerminal}
+                onFocus={loadTerminal}
                 aria-label="Open terminal"
                 aria-keyshortcuts="`"
                 title="Open terminal (press `)"
@@ -121,80 +138,45 @@ const Header = () => {
                 ./join.sh
               </Button>
 
-              {/* Mobile Menu */}
-              <Sheet open={isOpen} onOpenChange={setIsOpen}>
-                <SheetTrigger asChild className="xl:hidden">
-                  <Button variant="ghost" size="icon" className="text-white" aria-label="Open navigation menu">
-                    <Menu className="h-5 w-5" aria-hidden="true" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent
-                  side="right"
-                  className="w-[280px] border-white/30 bg-black"
-                  aria-describedby={undefined}
-                  // Leave focus in the terminal when the menu opened it
-                  onCloseAutoFocus={(e) => isTerminalOpen && e.preventDefault()}
-                >
-                  <SheetHeader className="text-left pb-6 border-b border-white/20">
-                    <SheetTitle className="flex items-center space-x-2 text-white">
-                      <img src={logo} alt="" className="h-6 invert" />
-                      <span className="uppercase tracking-wider">MENU</span>
-                    </SheetTitle>
-                  </SheetHeader>
-
-                  <nav className="flex flex-col space-y-1 mt-6">
-                    {navItems.map((item, index) => (
-                      <NavLink
-                        key={item.name}
-                        to={item.path}
-                        onClick={() => setIsOpen(false)}
-                        className={({ isActive }) =>
-                          cn(
-                            'px-4 py-3 text-sm font-bold tracking-wider transition-all duration-200 border-l-2',
-                            isActive
-                              ? 'border-white text-white bg-white/10'
-                              : 'border-transparent text-white/60 hover:text-white hover:border-white/50'
-                          )
-                        }
-                      >
-                        <span className="text-white/40 mr-2">{String(index + 1).padStart(2, '0')}.</span>
-                        {item.name}
-                      </NavLink>
-                    ))}
-                  </nav>
-
-                  <div className="mt-8 px-4 space-y-3">
-                    <Button
-                      variant="outline"
-                      className="w-full"
-                      onClick={() => {
-                        setIsOpen(false);
-                        setIsTerminalOpen(true);
-                      }}
-                    >
-                      <Terminal className="w-4 h-4 mr-2" aria-hidden="true" />
-                      Terminal
-                    </Button>
-                    <Button
-                      variant="terminal"
-                      className="w-full"
-                      onClick={() => {
-                        window.open(INSTAGRAM_URL, '_blank');
-                        setIsOpen(false);
-                      }}
-                    >
-                      $ ./join.sh
-                    </Button>
-                  </div>
-                </SheetContent>
-              </Sheet>
+              <Button
+                ref={menuButtonRef}
+                variant="ghost"
+                size="icon"
+                className="xl:hidden text-white"
+                onClick={() => setIsOpen(true)}
+                aria-label="Open navigation menu"
+                aria-haspopup="dialog"
+                aria-expanded={isOpen}
+              >
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              </Button>
             </div>
           </div>
         </div>
       </header>
 
+      {wasMenuOpened && (
+        <Suspense fallback={null}>
+          <MobileMenu
+            isOpen={isOpen}
+            navItems={navItems}
+            onOpenChange={setIsOpen}
+            onOpenTerminal={() => {
+              setIsOpen(false);
+              setIsTerminalOpen(true);
+            }}
+            // Hand focus back to the menu button, unless the terminal is taking it
+            onClosed={() => !isTerminalOpen && menuButtonRef.current?.focus()}
+          />
+        </Suspense>
+      )}
+
       {/* Terminal Popup */}
-      <TerminalWindow isOpen={isTerminalOpen} onClose={() => setIsTerminalOpen(false)} />
+      {wasTerminalOpened && (
+        <Suspense fallback={null}>
+          <TerminalWindow isOpen={isTerminalOpen} onClose={() => setIsTerminalOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 };

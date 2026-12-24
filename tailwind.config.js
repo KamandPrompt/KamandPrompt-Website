@@ -55,8 +55,8 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        mono: ["JetBrains Mono", "Space Mono", "monospace"],
-        sans: ["JetBrains Mono", "Space Mono", "monospace"],
+        mono: ["JetBrains Mono", "monospace"],
+        sans: ["JetBrains Mono", "monospace"],
       },
       keyframes: {
         "accordion-down": {

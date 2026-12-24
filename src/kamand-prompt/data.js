@@ -1,5 +1,6 @@
 // Terminal configuration and commands for Kamand Prompt
-import { getEvents, getTeam, getGsoc, getCompete, getProjects, getResources } from '../api';
+import { getAlumni, getEvents, getTeam, getGsoc, getCompete, getPosts, getProjects, getResources } from '../api';
+import { formatDate, splitEvents } from '../eventDates';
 import { MAX_PROJECTS } from '../githubProjects';
 import { CLUB_EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, WEBSITE_URL } from '../siteConfig';
 import { countGsocSelections, countMembers } from '../stats';
@@ -45,6 +46,8 @@ const DATA_FILES = {
   'events.json': getEvents,
   'resources.json': getResources,
   'team.json': getTeam,
+  'alumni.json': getAlumni,
+  'posts.json': getPosts,
   'projects.json': getProjects,
 };
 
@@ -52,8 +55,8 @@ export const COMMANDS = {
   ls: {
     description: 'List directory content',
     execute: async () => {
-      const dirs = ['home/', 'gsoc/', 'teams/', 'contact/', 'compete/', 'events/', 'resources/'];
-      const files = ['gsoc.json', 'compete.json', 'events.json', 'resources.json', 'team.json', 'projects.json'];
+      const dirs = ['home/', 'gsoc/', 'teams/', 'alumni/', 'contact/', 'compete/', 'events/', 'resources/', 'blog/'];
+      const files = Object.keys(DATA_FILES);
       const all = [...dirs, ...files].sort().join('   ');
       return {
         output: all,
@@ -92,15 +95,15 @@ export const COMMANDS = {
     }
   },
   events: {
-    description: 'List upcoming events',
+    description: 'List events',
     execute: async () => {
       try {
         const data = await getEvents();
-        const events = data.events?.slice(0, 5) || [];
-        let output = `\nEVENTS & WORKSHOPS\n━━━━━━━━━━━━━━━━━━━━━━\n\n`;
-        events.forEach((e, i) => {
-          output += `${i + 1}. ${e.title}\n   └─ ${e.date} | ${e.category}\n\n`;
-        });
+        const { upcoming, past } = splitEvents(data.events);
+        const list = (events) =>
+          events.map((e, i) => `${i + 1}. ${e.title}\n   └─ ${formatDate(e.date)} | ${e.category}\n\n`).join('');
+        let output = `\nUPCOMING EVENTS\n━━━━━━━━━━━━━━━━━━━━━━\n\n${list(upcoming) || 'Nothing scheduled right now.\n\n'}`;
+        output += `PAST EVENTS\n━━━━━━━━━━━━━━━━━━━━━━\n\n${list(past.slice(0, 5))}`;
         output += `Type 'cd events' to see the full list!`;
         return { output, type: 'info' };
       } catch {
@@ -159,6 +162,7 @@ INFO COMMANDS
   contact     Contact information
   socials     Social media links
   gsoc        GSoC selections info
+  blog        List blog posts
   projects    Our projects
   skills      Tech stack we use
   join        How to join us
@@ -291,6 +295,23 @@ Join our community! Type 'join' to learn how.
     })
   },
 
+  blog: {
+    description: 'List blog posts',
+    execute: async () => {
+      try {
+        const { posts } = await getPosts();
+        let output = `\nBLOG\n━━━━━━━━━━━━━━━\n\n`;
+        posts.slice(0, 5).forEach((post, i) => {
+          output += `${i + 1}. ${post.title}\n   └─ ${post.author} | ${formatDate(post.date)}\n\n`;
+        });
+        output += `Type 'cd blog' to read them!`;
+        return { output, type: 'info' };
+      } catch {
+        return { output: 'Visit /blog page to read our posts.', type: 'info' };
+      }
+    }
+  },
+
   gsoc: {
     description: 'GSoC info',
     execute: async () => {
@@ -304,7 +325,7 @@ Join our community! Type 'join' to learn how.
         years.slice(0, 4).forEach(y => {
           output += `  > ${y.year} - ${y.selections?.length || 0} selections\n`;
           y.selections?.slice(0, 2).forEach(s => {
-            output += `     └─ ${s.name}\n`;
+            output += `     └─ ${s.name}${s.organization ? ` (${s.organization})` : ''}\n`;
           });
           if (y.selections?.length > 2) output += `     ... and ${y.selections.length - 2} more\n`;
           output += `\n`;
@@ -520,6 +541,8 @@ Maybe try 'help' instead?`,
       'gsoc': '/gsoc',
       'team': '/teams',
       'teams': '/teams',
+      'alumni': '/alumni',
+      'blog': '/blog',
       'contact': '/contact',
       'compete': '/compete',
       'hackathons': '/compete',

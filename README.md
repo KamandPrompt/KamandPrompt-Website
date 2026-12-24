@@ -25,14 +25,40 @@ Most content is **not** in this repo, so you can update it without touching the 
 | Content | Where to change it |
 |---|---|
 | Team, and the coordinator's phone number | `team/json/all_members.json` in [website-data](https://github.com/KamandPrompt/website-data) |
+| Past teams and Hall of Fame | `team/json/alumni.json` in website-data |
 | GSoC selections | `gsoc/gsoc.json` in website-data |
 | Events | `events/events.json` in website-data |
+| Blog posts | `blog/` in website-data (see below) |
 | Competitions | `compete/compete.json` in website-data |
 | Resources | `resources/resources.json` in website-data |
 | Projects | The club's GitHub repos (see below) |
 | Email and social links | `src/siteConfig.js` in this repo |
 
 The home page numbers are counted from this data. Changes to website-data show up on the live site within a few minutes, without a new deploy.
+
+### Events
+
+Each event in `events.json` needs a `title`, `description`, `category` and `date` (like `2026-01-31`). It moves from Upcoming to Past by itself once the day is over. These are optional:
+
+- `registerUrl`: shows a Register button until the event is over
+- `endDate`: for events longer than a day
+- `venue`: where it happens
+- `image` and `photos`: a cover picture, and a list of pictures for the gallery
+- `blogPost`: the `slug` of a blog post about the event
+
+### GSoC
+
+Each selection needs a `name`. Add `organization`, `project`, `projectUrl` and `github` to show what they worked on. `projectUrl` is the project's page on the [GSoC archive](https://summerofcode.withgoogle.com/archive).
+
+### Blog
+
+1. Write the post in Markdown and save it as `blog/posts/my-post.md`.
+2. Put its pictures in `blog/images/` and use them as `![what it shows](../images/picture.jpg)`.
+3. Add an entry to `blog/posts.json` with the `slug` (`my-post`), `title`, `author`, `date`, `excerpt` and `tags`.
+
+### When a new team takes over
+
+Copy the outgoing team into `alumni.json` under its year, then edit `all_members.json`.
 
 ### Projects
 
@@ -52,6 +78,7 @@ src/
   githubProjects.js     Picks projects from GitHub
   siteConfig.js         Email and social links
   stats.js              Counts for the home page
+  eventDates.js         Splits events into upcoming and past
   pages/                One file per page
   components/           Shared parts, such as the header and carousel
     AsciiBackground.jsx The animated background
@@ -59,7 +86,9 @@ src/
   kamand-prompt/data.js Terminal commands
 ```
 
-`src/pages/blogs.jsx` and `src/pages/blog/` are unfinished and not linked from the site.
+To keep the first load small, `App.jsx` downloads each page when it is opened, `home.jsx` downloads its lower sections as the visitor scrolls, and `header.jsx` downloads the terminal and the phone menu when they are needed.
+
+The font is `src/assets/fonts/jetbrains-mono.woff2`: JetBrains Mono, weights 400 to 700, with only the characters the site needs. Bolder or lighter weights would need a new file.
 
 ### Terminal
 
