@@ -1,7 +1,11 @@
 // Terminal configuration and commands for Kamand Prompt
 import { getEvents, getTeam, getGsoc, getCompete, getProjects, getResources } from '../api';
-import { applyEventOverrides, applyGsocOverrides } from '../dataOverrides';
-import { applyRoleOverrides } from '../teamOverrides';
+import { MAX_PROJECTS } from '../githubProjects';
+import { CLUB_EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, WEBSITE_URL } from '../siteConfig';
+import { countGsocSelections, countMembers } from '../stats';
+
+// "https://www.example.com/page/" -> "example.com/page"
+const short = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 export const ASCII_ART = {
   logo: `
@@ -23,7 +27,7 @@ export const ASCII_ART = {
                 ||     ||
 `,
   fastfetch: `
-       .---.        pc@students.iitmandi.ac.in
+       .---.        ${CLUB_EMAIL}
       /     \\       ----------------------
       \\.@-@./       OS: KamandPrompt
       /\`\\_/\`\\       Host: Programming Club IIT Mandi
@@ -36,11 +40,11 @@ export const ASCII_ART = {
 
 // Files readable with `cat`, showing the same data as the pages
 const DATA_FILES = {
-  'gsoc.json': async () => applyGsocOverrides(await getGsoc()),
+  'gsoc.json': getGsoc,
   'compete.json': getCompete,
-  'events.json': async () => applyEventOverrides(await getEvents()),
+  'events.json': getEvents,
   'resources.json': getResources,
-  'team.json': async () => applyRoleOverrides(await getTeam()),
+  'team.json': getTeam,
   'projects.json': getProjects,
 };
 
@@ -91,7 +95,7 @@ export const COMMANDS = {
     description: 'List upcoming events',
     execute: async () => {
       try {
-        const data = applyEventOverrides(await getEvents());
+        const data = await getEvents();
         const events = data.events?.slice(0, 5) || [];
         let output = `\nEVENTS & WORKSHOPS\n━━━━━━━━━━━━━━━━━━━━━━\n\n`;
         events.forEach((e, i) => {
@@ -190,8 +194,11 @@ Type any command and press Enter!
 
   about: {
     description: 'About Kamand Prompt',
-    execute: () => ({
-      output: `
+    execute: async () => {
+      const members = await getTeam().then(countMembers).catch(() => null);
+      const membersLine = members === null ? '' : `│${`  Members: ${members}`.padEnd(45)}│\n`;
+      return {
+        output: `
 ┌─────────────────────────────────────────────┐
 │           KAMAND PROMPT                     │
 │     The Programming Club @ IIT Mandi        │
@@ -203,23 +210,23 @@ Type any command and press Enter!
 │  Mission: Foster coding culture             │
 │  Est: 2014                                  │
 │  Home: IIT Mandi, Kamand Campus             │
-│  Members: 50+                               │
-│                                             │
+${membersLine}│                                             │
 │  We organize workshops, hackathons,         │
 │  coding competitions, and contribute        │
 │  to open source projects.                   │
 │                                             │
 └─────────────────────────────────────────────┘
 `,
-      type: 'info'
-    })
+        type: 'info'
+      };
+    }
   },
 
   team: {
     description: 'Meet our team',
     execute: async () => {
       try {
-        const data = applyRoleOverrides(await getTeam());
+        const data = await getTeam();
         let output = `\nTEAM KAMAND PROMPT\n━━━━━━━━━━━━━━━━━━━━━\n\n`;
         const headings = {
           'Coordinator': 'COORDINATOR',
@@ -244,22 +251,26 @@ Type any command and press Enter!
 
   contact: {
     description: 'Contact information',
-    execute: () => ({
-      output: `
+    execute: async () => {
+      const team = await getTeam().catch(() => null);
+      const coordinator = team?.roles.find((r) => r.role === 'Coordinator')?.members[0];
+      const phoneLine = coordinator?.phone ? `Phone: ${coordinator.phone} (${coordinator.name})\n` : '';
+      return {
+        output: `
 CONTACT US
 ━━━━━━━━━━━━━
 
-Email: pc@students.iitmandi.ac.in
-Phone: +91 94185 39191
-Location: IIT Mandi, Kamand, HP
+Email: ${CLUB_EMAIL}
+${phoneLine}Location: IIT Mandi, Kamand, HP
 
 Online:
-   └─ Website: https://pc.iitmandi.co.in/
+   └─ Website: ${WEBSITE_URL}
 
 Type 'socials' to see our social links!
 `,
-      type: 'info'
-    })
+        type: 'info'
+      };
+    }
   },
 
   socials: {
@@ -270,13 +281,13 @@ FOLLOW US
 ━━━━━━━━━━━━
 
 Instagram: @kamandprompt
-   └─ instagram.com/kamandprompt
+   └─ ${short(INSTAGRAM_URL)}
 
 LinkedIn: Programming Club IIT Mandi
-   └─ www.linkedin.com/company/programming-club-iit-mandi/
+   └─ ${short(LINKEDIN_URL)}
 
 GitHub: KamandPrompt
-   └─ github.com/KamandPrompt
+   └─ ${short(GITHUB_URL)}
 
 Join our community! Type 'join' to learn how.
 `,
@@ -288,9 +299,9 @@ Join our community! Type 'join' to learn how.
     description: 'GSoC info',
     execute: async () => {
       try {
-        const data = applyGsocOverrides(await getGsoc());
+        const data = await getGsoc();
         const years = data.years || [];
-        const totalSelections = years.reduce((acc, y) => acc + (y.selections?.length || 0), 0);
+        const totalSelections = countGsocSelections(data);
         let output = `\nGOOGLE SUMMER OF CODE\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
         output += `Total Selections: ${totalSelections}\n\n`;
         output += `By Year:\n`;
@@ -314,15 +325,15 @@ Join our community! Type 'join' to learn how.
     description: 'Our projects',
     execute: async () => {
       try {
-        const projects = await getProjects();
+        const projects = (await getProjects()).slice(0, MAX_PROJECTS);
         let output = `\nOUR PROJECTS\n━━━━━━━━━━━━━━━\n\n`;
         projects.forEach((p, i) => {
           output += `${i + 1}. ${p.title}\n   └─ ${p.description.substring(0, 80)}...\n\n`;
         });
-        output += `Visit: github.com/KamandPrompt`;
+        output += `Visit: ${short(GITHUB_URL)}`;
         return { output, type: 'info' };
       } catch {
-        return { output: 'Visit github.com/KamandPrompt for our projects.', type: 'info' };
+        return { output: `Visit ${short(GITHUB_URL)} for our projects.`, type: 'info' };
       }
     }
   },
@@ -379,8 +390,8 @@ How to join:
 
 We recruit at the start of each year.
 
-Follow: instagram.com/kamandprompt
-Query: pc@students.iitmandi.ac.in
+Follow: ${short(INSTAGRAM_URL)}
+Query: ${CLUB_EMAIL}
 `,
       type: 'success'
     })

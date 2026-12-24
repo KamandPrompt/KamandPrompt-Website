@@ -2,6 +2,47 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { ArrowRight, Terminal, Code2, Users, Trophy } from 'lucide-react';
 import MagneticButton from './MagneticButton';
+import { getGsoc, getProjects, getTeam } from '../api';
+import { GITHUB_URL, INSTAGRAM_URL } from '../siteConfig';
+import { countGsocSelections, countMembers } from '../stats';
+
+// Counter animation for stats
+const AnimatedCounter = ({ value }) => {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.5 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (isVisible && value !== null) {
+      const duration = 800;
+      const startTime = performance.now();
+
+      const animate = (currentTime) => {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeProgress = 1 - Math.pow(1 - progress, 4);
+        setCount(Math.floor(easeProgress * value));
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        }
+      };
+
+      requestAnimationFrame(animate);
+    }
+  }, [isVisible, value]);
+
+  return <span ref={ref}>{value === null ? '–' : count}</span>;
+};
 
 const HeroSection = () => {
   const containerRef = useRef(null);
@@ -29,53 +70,25 @@ const HeroSection = () => {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, [mouseX, mouseY]);
 
+  // null until loaded, or if the data can't be reached
+  const [counts, setCounts] = useState({ members: null, gsoc: null, projects: null });
+
+  useEffect(() => {
+    const load = (key, request, count) =>
+      request
+        .then((data) => setCounts((prev) => ({ ...prev, [key]: count(data) })))
+        .catch(() => {}); // already logged by the API layer
+
+    load('members', getTeam(), countMembers);
+    load('gsoc', getGsoc(), countGsocSelections);
+    load('projects', getProjects(), (projects) => projects.length);
+  }, []);
+
   const stats = [
-    { icon: Users, value: '100+', label: 'MEMBERS' },
-    { icon: Trophy, value: '25+', label: 'GSOC' },
-    { icon: Code2, value: '20+', label: 'PROJECTS' },
+    { icon: Users, value: counts.members, label: 'MEMBERS' },
+    { icon: Trophy, value: counts.gsoc, label: 'GSOC' },
+    { icon: Code2, value: counts.projects, label: 'PROJECTS' },
   ];
-
-
-
-  // Counter animation for stats
-  const AnimatedCounter = ({ value }) => {
-    const [count, setCount] = useState(0);
-    const numericValue = parseInt(value);
-    const ref = useRef(null);
-    const [isVisible, setIsVisible] = useState(false);
-
-    useEffect(() => {
-      const observer = new IntersectionObserver(
-        ([entry]) => setIsVisible(entry.isIntersecting),
-        { threshold: 0.5 }
-      );
-      if (ref.current) observer.observe(ref.current);
-      return () => observer.disconnect();
-    }, []);
-
-    useEffect(() => {
-      if (isVisible) {
-        let start = 0;
-        const duration = 800;
-        const startTime = performance.now();
-
-        const animate = (currentTime) => {
-          const elapsed = currentTime - startTime;
-          const progress = Math.min(elapsed / duration, 1);
-          const easeProgress = 1 - Math.pow(1 - progress, 4);
-          setCount(Math.floor(easeProgress * numericValue));
-
-          if (progress < 1) {
-            requestAnimationFrame(animate);
-          }
-        };
-
-        requestAnimationFrame(animate);
-      }
-    }, [isVisible, numericValue]);
-
-    return <span ref={ref}>{count}+</span>;
-  };
 
   return (
     <section
@@ -149,7 +162,7 @@ const HeroSection = () => {
           aria-label="Call to action buttons"
         >
           <MagneticButton
-            onClick={() => window.open('https://www.instagram.com/kamandprompt/', '_blank')}
+            onClick={() => window.open(INSTAGRAM_URL, '_blank')}
             className="group px-8 py-4 bg-white text-black font-bold uppercase tracking-wider hover:bg-white/90 transition-colors flex items-center gap-2"
             aria-label="Join Kamand Prompt on Instagram"
           >
@@ -157,7 +170,7 @@ const HeroSection = () => {
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
           </MagneticButton>
           <MagneticButton
-            onClick={() => window.open('https://github.com/KamandPrompt', '_blank')}
+            onClick={() => window.open(GITHUB_URL, '_blank')}
             className="px-8 py-4 border-2 border-white/50 bg-black text-white font-bold uppercase tracking-wider hover:bg-white hover:text-black transition-all"
             aria-label="View projects on GitHub"
           >

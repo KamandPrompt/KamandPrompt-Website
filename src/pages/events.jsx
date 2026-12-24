@@ -4,7 +4,6 @@ import { Calendar, Layers, Terminal } from 'lucide-react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { getEvents, getAssetUrl } from '../api';
-import { applyEventOverrides } from '../dataOverrides';
 
 const Events = () => {
     const containerRef = useRef(null);
@@ -14,7 +13,7 @@ const Events = () => {
     useEffect(() => {
         getEvents()
             .then(data => {
-                setData(applyEventOverrides(data));
+                setData(data);
                 setLoading(false);
             })
             .catch(err => {

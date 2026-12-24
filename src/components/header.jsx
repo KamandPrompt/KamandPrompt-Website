@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/sheet';
 import logo from '../assets/logo.svg';
 import TerminalWindow from './Terminal';
+import { INSTAGRAM_URL } from '../siteConfig';
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -89,7 +90,7 @@ const Header = () => {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => window.open('https://www.instagram.com/kamandprompt/', '_blank')}
+                onClick={() => window.open(INSTAGRAM_URL, '_blank')}
                 aria-label="Join Kamand Prompt on Instagram"
               >
                 ./join.sh
@@ -137,7 +138,7 @@ const Header = () => {
                     variant="terminal"
                     className="w-full"
                     onClick={() => {
-                      window.open('https://www.instagram.com/kamandprompt/', '_blank');
+                      window.open(INSTAGRAM_URL, '_blank');
                       setIsOpen(false);
                     }}
                   >

@@ -6,9 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { getTeam, getAssetUrl } from '../api';
-import { applyRoleOverrides } from '../teamOverrides';
-
-const COORDINATOR_PHONE = '+91 75977 59385';
+import { CLUB_EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL } from '../siteConfig';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -21,10 +19,9 @@ const Contact = () => {
   React.useEffect(() => {
     getTeam()
       .then(data => {
-        const overridden = applyRoleOverrides(data);
-        const coordRole = overridden.roles.find(r => r.role === 'Coordinator');
+        const coordRole = data.roles.find(r => r.role === 'Coordinator');
         if (coordRole && coordRole.members.length > 0) {
-          setCoordinator({ ...coordRole.members[0], phone: COORDINATOR_PHONE });
+          setCoordinator(coordRole.members[0]);
         }
       })
       .catch(err => console.error('Failed to load coordinator:', err));
@@ -37,22 +34,23 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const receiverEmail = 'pc@students.iitmandi.ac.in';
     const subject = `Contact from ${formData.name}`;
     const body = `Name: ${formData.name}\r\nEmail: ${formData.email}\r\n\r\nMessage:\r\n${formData.message}`;
-    const mailtoLink = `mailto:${receiverEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mailtoLink = `mailto:${CLUB_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailtoLink;
   };
 
   const contactInfo = [
-    { icon: Mail, label: 'EMAIL', value: 'pc@students.iitmandi.ac.in', href: 'mailto:pc@students.iitmandi.ac.in' },
-    { icon: Phone, label: 'PHONE', value: COORDINATOR_PHONE, href: 'tel:+917597759385' },
+    { icon: Mail, label: 'EMAIL', value: CLUB_EMAIL, href: `mailto:${CLUB_EMAIL}` },
+    ...(coordinator?.phone
+      ? [{ icon: Phone, label: 'PHONE', value: coordinator.phone, href: `tel:${coordinator.phone.replace(/\s/g, '')}` }]
+      : []),
   ];
 
   const socialLinks = [
-    { icon: Github, href: 'https://github.com/KamandPrompt', label: 'GITHUB' },
-    { icon: Instagram, href: 'https://www.instagram.com/kamandprompt/', label: 'INSTAGRAM' },
-    { icon: Linkedin, href: 'https://www.linkedin.com/company/programming-club-iit-mandi/', label: 'LINKEDIN' },
+    { icon: Github, href: GITHUB_URL, label: 'GITHUB' },
+    { icon: Instagram, href: INSTAGRAM_URL, label: 'INSTAGRAM' },
+    { icon: Linkedin, href: LINKEDIN_URL, label: 'LINKEDIN' },
   ];
 
   return (

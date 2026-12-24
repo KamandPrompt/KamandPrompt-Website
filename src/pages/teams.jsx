@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import Card from '../components/card.jsx';
 import { Terminal } from 'lucide-react';
 import { getTeam, getAssetUrl } from '../api';
-import { applyRoleOverrides } from '../teamOverrides';
 
 const Teams = () => {
   const [teamData, setTeamData] = useState(null);
@@ -12,7 +11,7 @@ const Teams = () => {
     const fetchData = async () => {
       try {
         const data = await getTeam();
-        setTeamData(applyRoleOverrides(data));
+        setTeamData(data);
         setLoading(false);
       } catch (error) {
         console.error('Error fetching team data:', error);

@@ -2,7 +2,6 @@ import React from 'react';
 import Card from '../components/card';
 import { Terminal } from 'lucide-react';
 import { getGsoc, getAssetUrl } from '../api';
-import { applyGsocOverrides } from '../dataOverrides';
 
 const Gsoc = () => {
   const [data, setData] = React.useState(null);
@@ -11,7 +10,7 @@ const Gsoc = () => {
   React.useEffect(() => {
     getGsoc()
       .then(data => {
-        setData(applyGsocOverrides(data));
+        setData(data);
         setLoading(false);
       })
       .catch(err => {

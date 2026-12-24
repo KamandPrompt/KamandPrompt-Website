@@ -4,6 +4,8 @@ import { Github, Terminal, ExternalLink, ChevronDown } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { getProjects } from '../api';
+import { MAX_PROJECTS } from '../githubProjects';
+import { GITHUB_URL } from '../siteConfig';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,7 +18,7 @@ const ProjectShowcase = () => {
     const fetchData = async () => {
       try {
         const data = await getProjects();
-        setProjects(data);
+        setProjects(data.slice(0, MAX_PROJECTS));
       } catch (error) {
         console.error('Error fetching projects data:', error);
       }
@@ -150,6 +152,12 @@ const ProjectShowcase = () => {
                       <p className="text-white/50 text-sm md:text-base max-w-3xl leading-relaxed">
                         {project.description || 'No description available.'}
                       </p>
+                      {project.language && (
+                        <p className="mt-3 text-xs text-white/40">
+                          {project.language}
+                          {project.stars > 0 && ` · ★ ${project.stars}`}
+                        </p>
+                      )}
                       {project.Link && (
                         <a
                           href={project.Link}
@@ -172,7 +180,7 @@ const ProjectShowcase = () => {
         {/* View All */}
         <div className="mt-12 pt-6 border-t border-white/10">
           <a
-            href="https://github.com/KamandPrompt"
+            href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-3 text-white/50 hover:text-white transition-colors"
