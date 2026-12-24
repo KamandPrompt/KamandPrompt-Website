@@ -34,6 +34,7 @@ const BlogPost = () => {
 
   useEffect(() => {
     if (post) document.title = `${post.title} | Kamand Prompt`;
+    else if (post === null) document.title = 'Page not found | Kamand Prompt';
   }, [post]);
 
   if (!data) return <DataStatus failed={failed} />;

@@ -41,6 +41,7 @@ export const ASCII_ART = {
 
 // Files readable with `cat`, showing the same data as the pages
 const DATA_FILES = {
+  __proto__: null, // so `cat constructor` finds nothing
   'gsoc.json': getGsoc,
   'compete.json': getCompete,
   'events.json': getEvents,
@@ -52,6 +53,7 @@ const DATA_FILES = {
 };
 
 export const COMMANDS = {
+  __proto__: null, // so typing `constructor` is an unknown command
   ls: {
     description: 'List directory content',
     execute: async () => {
@@ -488,8 +490,8 @@ Knock, knock, Neo.
 
 // Special command handlers
 export const handleSpecialCommands = (input, history) => {
-  const parts = input.trim().toLowerCase().split(' ');
-  const cmd = parts[0];
+  const parts = input.trim().split(' ');
+  const cmd = parts[0].toLowerCase();
   const args = parts.slice(1).join(' ');
 
   // Echo command
@@ -532,9 +534,10 @@ Maybe try 'help' instead?`,
   // CD navigation
   if (cmd === 'cd') {
     // Strip trailing slash if present (e.g., 'teams/' -> 'teams')
-    const target = args.replace(/\/$/, '');
+    const target = args.toLowerCase().replace(/\/$/, '');
 
     const routes = {
+      __proto__: null,
       'home': '/home',
       '~': '/home',
       '/': '/home',
