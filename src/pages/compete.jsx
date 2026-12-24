@@ -2,12 +2,22 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Calendar, Clock, Terminal } from 'lucide-react';
 
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { getCompete } from '../api';
 
+const MONTHS = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+];
 
-gsap.registerPlugin(ScrollTrigger);
+// True while a competition's month (or range, like "June-August") is on, and the month before
+const isUpcoming = (typicalMonth, currentMonth = new Date().getMonth()) => {
+    const [start, end = start] = typicalMonth.split('-').map((name) => MONTHS.indexOf(name.trim()));
+    if (start < 0 || end < 0) return false;
+    const length = (end - start + 12) % 12;
+    const sinceStart = (currentMonth - start + 12) % 12;
+    return sinceStart <= length || sinceStart === 11;
+};
 
 const Compete = () => {
     const containerRef = useRef(null);
@@ -52,12 +62,12 @@ const Compete = () => {
     }, { scope: containerRef, dependencies: [loading] });
 
     if (loading) {
-        return <div className="min-h-screen bg-black flex items-center justify-center text-white/50 font-mono">Loading...</div>;
+        return <div className="min-h-screen flex items-center justify-center text-white/50 font-mono">Loading...</div>;
     }
 
     return (
 
-        <main ref={containerRef} className="min-h-screen bg-black font-mono pt-24 pb-16 relative">
+        <main ref={containerRef} className="min-h-screen font-mono pt-24 pb-16 relative">
             {/* Background decoration - Monochrome */}
             <div className="fixed inset-0 pointer-events-none opacity-10">
                 <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/5 blur-[100px] rounded-full" />
@@ -104,7 +114,7 @@ const Compete = () => {
                                                 <div className="px-2 py-1 bg-white/10 rounded text-[10px] text-white/70 font-bold uppercase tracking-wider">
                                                     {item.id}
                                                 </div>
-                                                {item.typicalMonth === 'April' || item.typicalMonth === 'May' ? (
+                                                {isUpcoming(item.typicalMonth) ? (
                                                     <div className="w-2 h-2 rounded-full bg-white animate-pulse" title="Upcoming Soon" />
                                                 ) : null}
                                             </div>

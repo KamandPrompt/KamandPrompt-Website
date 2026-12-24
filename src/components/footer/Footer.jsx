@@ -1,15 +1,16 @@
 import React from 'react';
 import { Github, Instagram, Linkedin, ArrowUpRight } from 'lucide-react';
+import { CLUB_EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL } from '../../siteConfig';
 
 function Footer() {
   const socials = [
-    { icon: Github, href: 'https://github.com/KamandPrompt', label: 'GitHub' },
-    { icon: Instagram, href: 'https://www.instagram.com/kamandprompt/', label: 'Instagram' },
-    { icon: Linkedin, href: 'https://www.linkedin.com/company/programming-club-iit-mandi/', label: 'LinkedIn' },
+    { icon: Github, href: GITHUB_URL, label: 'GitHub' },
+    { icon: Instagram, href: INSTAGRAM_URL, label: 'Instagram' },
+    { icon: Linkedin, href: LINKEDIN_URL, label: 'LinkedIn' },
   ];
 
   return (
-    <footer className="bg-black font-mono border-t border-white/10">
+    <footer className="font-mono border-t border-white/10">
       {/* Main Section */}
       <div className="max-w-7xl mx-auto px-6 py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
@@ -23,7 +24,7 @@ function Footer() {
               The Programming Club of IIT Mandi. Building the future, one commit at a time.
             </p>
             <a
-              href="mailto:pc@students.iitmandi.ac.in"
+              href={`mailto:${CLUB_EMAIL}`}
               className="group inline-flex items-center gap-3 text-white border-b border-white/30 pb-1 hover:border-white transition-colors"
             >
               <span>Get in touch</span>
@@ -60,7 +61,7 @@ function Footer() {
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-6 py-6 flex items-center justify-center">
           <p className="text-xs text-white/30">
-            © 2026 Programming Club, IIT Mandi
+            © {new Date().getFullYear()} Programming Club, IIT Mandi
           </p>
         </div>
       </div>

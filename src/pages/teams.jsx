@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Card from '../components/card.jsx';
 import { Terminal } from 'lucide-react';
 import { getTeam, getAssetUrl } from '../api';
-import { applyRoleOverrides } from '../teamOverrides';
 
 const Teams = () => {
   const [teamData, setTeamData] = useState(null);
@@ -12,7 +12,7 @@ const Teams = () => {
     const fetchData = async () => {
       try {
         const data = await getTeam();
-        setTeamData(applyRoleOverrides(data));
+        setTeamData(data);
         setLoading(false);
       } catch (error) {
         console.error('Error fetching team data:', error);
@@ -24,7 +24,7 @@ const Teams = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <p className="text-white/50 font-mono">Loading...</p>
       </div>
     );
@@ -32,7 +32,7 @@ const Teams = () => {
 
   if (!teamData) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <p className="text-white/50 font-mono">Failed to load team data</p>
       </div>
     );
@@ -45,7 +45,7 @@ const Teams = () => {
     .sort((a, b) => roleOrder.indexOf(a.role) - roleOrder.indexOf(b.role));
 
   return (
-    <div className="relative pt-24 min-h-screen w-full bg-black overflow-hidden flex flex-col items-center justify-center font-mono">
+    <div className="relative pt-24 min-h-screen w-full overflow-hidden flex flex-col items-center justify-center font-mono">
       <div className="relative z-10 text-center w-full max-w-7xl px-4">
         {/* Main Heading */}
         <div className="text-center mb-16 animate-fadeIn">
@@ -59,6 +59,9 @@ const Teams = () => {
           <p className="text-white/50 max-w-2xl mx-auto text-lg">
             Meet the passionate individuals driving Kamand Prompt forward.
           </p>
+          <Link to="/alumni" className="inline-block mt-6 text-white underline underline-offset-4">
+            Meet the past teams
+          </Link>
         </div>
 
         <div className="flex flex-col items-center">

@@ -4,6 +4,8 @@ import { Github, Terminal, ExternalLink, ChevronDown } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { getProjects } from '../api';
+import { MAX_PROJECTS } from '../githubProjects';
+import { GITHUB_URL } from '../siteConfig';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,7 +18,7 @@ const ProjectShowcase = () => {
     const fetchData = async () => {
       try {
         const data = await getProjects();
-        setProjects(data);
+        setProjects(data.slice(0, MAX_PROJECTS));
       } catch (error) {
         console.error('Error fetching projects data:', error);
       }
@@ -73,7 +75,7 @@ const ProjectShowcase = () => {
   return (
     <section
       ref={containerRef}
-      className="relative py-32 overflow-hidden bg-black font-mono"
+      className="relative py-32 overflow-hidden font-mono"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
@@ -97,42 +99,41 @@ const ProjectShowcase = () => {
           {projects.map((project, index) => (
             <div
               key={index}
-              className="project-item border-t border-white/10"
+              className="project-item border-t border-white/10 bg-black px-4"
             >
               {/* Main Row - Clickable */}
-              <button
-                onClick={() => toggleExpand(index)}
-                className="w-full py-6 hover:bg-white/5 transition-colors text-left"
-              >
-                <div className="flex items-center justify-between">
+              <div className="relative">
+                <button
+                  onClick={() => toggleExpand(index)}
+                  aria-expanded={expandedIndex === index}
+                  className="w-full py-6 flex items-center justify-between hover:bg-white/5 transition-colors text-left"
+                >
                   {/* Left: Number + Title */}
-                  <div className="flex items-center gap-6">
+                  <div className="flex items-center gap-6 pr-14">
                     <span className="text-sm text-white/20 font-mono w-8">
                       {String(index + 1).padStart(2, '0')}
                     </span>
-                    <h3 className="text-xl md:text-3xl font-bold text-white/70 hover:text-white uppercase tracking-wide transition-colors">
+                    <h3 className="text-xl md:text-3xl font-bold text-white/70 hover:text-white uppercase tracking-wide transition-colors break-words min-w-0">
                       {project.title}
                     </h3>
                   </div>
-
-                  {/* Right: GitHub + Expand */}
-                  <div className="flex items-center gap-4">
-                    <a
-                      href={project.Link || '#'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="p-2 text-white/30 hover:text-white transition-colors"
-                    >
-                      <Github className="w-5 h-5" />
-                    </a>
-                    <ChevronDown
-                      className={`w-5 h-5 text-white/30 transition-transform duration-300 ${expandedIndex === index ? 'rotate-180' : ''
-                        }`}
-                    />
-                  </div>
-                </div>
-              </button>
+                  <ChevronDown
+                    className={`w-5 h-5 shrink-0 text-white/30 transition-transform duration-300 ${expandedIndex === index ? 'rotate-180' : ''
+                      }`}
+                  />
+                </button>
+                {project.Link && (
+                  <a
+                    href={project.Link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${project.title} on GitHub`}
+                    className="absolute right-9 top-1/2 -translate-y-1/2 p-2 text-white/30 hover:text-white transition-colors"
+                  >
+                    <Github className="w-5 h-5" />
+                  </a>
+                )}
+              </div>
 
               {/* Expanded Content */}
               <AnimatePresence>
@@ -148,15 +149,23 @@ const ProjectShowcase = () => {
                       <p className="text-white/50 text-sm md:text-base max-w-3xl leading-relaxed">
                         {project.description || 'No description available.'}
                       </p>
-                      <a
-                        href={project.Link || '#'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 mt-4 text-sm text-white/60 hover:text-white transition-colors"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                        View on GitHub
-                      </a>
+                      {project.language && (
+                        <p className="mt-3 text-xs text-white/40">
+                          {project.language}
+                          {project.stars > 0 && ` · ★ ${project.stars}`}
+                        </p>
+                      )}
+                      {project.Link && (
+                        <a
+                          href={project.Link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 mt-4 text-sm text-white/60 hover:text-white transition-colors"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                          View on GitHub
+                        </a>
+                      )}
                     </div>
                   </motion.div>
                 )}
@@ -168,7 +177,7 @@ const ProjectShowcase = () => {
         {/* View All */}
         <div className="mt-12 pt-6 border-t border-white/10">
           <a
-            href="https://github.com/KamandPrompt"
+            href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-3 text-white/50 hover:text-white transition-colors"

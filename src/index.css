@@ -1,4 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+/* One file holds every weight from 400 to 700. index.html preloads it. */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./assets/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 @tailwind base;
 @tailwind components;
@@ -48,7 +55,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: "JetBrains Mono", "Space Mono", monospace;
+    font-family: "JetBrains Mono", monospace;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior: none;
@@ -70,25 +77,6 @@
 
   .ease-in-out-expo {
     transition-timing-function: cubic-bezier(0.87, 0, 0.13, 1);
-  }
-
-  /* Text clip for gradient text */
-  .text-gradient {
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  /* Mask reveal animation */
-  .mask-reveal {
-    clip-path: inset(0 100% 0 0);
-    animation: maskReveal 0.8s cubic-bezier(0.77, 0, 0.175, 1) forwards;
-  }
-
-  @keyframes maskReveal {
-    to {
-      clip-path: inset(0 0 0 0);
-    }
   }
 
   /* Blinking cursor */
@@ -171,58 +159,89 @@
   padding-top: 64px;
 }
 
-/* Header */
-.header-blur {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  background: rgba(0, 0, 0, 0.9);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+/* Darken the ASCII background right around text so it stays easy to read */
+.main-content :is(h1, h2, h3, p),
+footer :is(h2, p) {
+  text-shadow: 0 0 3px #000, 0 0 8px #000, 0 0 14px #000;
 }
 
-/* Carousel */
-.embla {
-  overflow: hidden;
-  width: 100%;
+/* Hero text rises in one line after another; each sets its own animation-delay */
+.rise {
+  animation: rise 0.4s ease-out both;
 }
 
-.embla__container {
-  display: flex;
-}
-
-.embla__slide {
-  flex: 0 0 100%;
-  min-width: 0;
-}
-
-@media (min-width: 640px) {
-  .embla__slide {
-    flex: 0 0 50%;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
   }
 }
 
-@media (min-width: 1024px) {
-  .embla__slide {
-    flex: 0 0 33.333%;
-  }
+/* Blog posts, written in Markdown */
+.post {
+  @apply text-white/70 leading-relaxed break-words;
 }
 
-/* Lenis smooth scroll */
-html.lenis {
-  height: auto;
+.post > * + * {
+  @apply mt-5;
 }
 
-.lenis.lenis-smooth {
-  scroll-behavior: auto;
+.post :is(h2, h3, h4, h5, h6) {
+  @apply text-white font-bold mt-10;
 }
 
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
+.post h2 {
+  @apply text-xl sm:text-2xl;
 }
 
-.lenis.lenis-stopped {
-  overflow: hidden;
+.post h3 {
+  @apply text-lg sm:text-xl;
 }
 
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
+.post strong {
+  @apply text-white;
+}
+
+.post a {
+  @apply text-white underline underline-offset-4 decoration-white/40 hover:decoration-white;
+}
+
+.post ul {
+  @apply list-disc pl-6;
+}
+
+.post ol {
+  @apply list-decimal pl-6;
+}
+
+.post li + li {
+  @apply mt-2;
+}
+
+.post code {
+  @apply bg-white/10 px-1.5 py-0.5 text-[0.9em] text-white;
+}
+
+.post pre {
+  @apply bg-zinc-900 border border-white/10 p-4 overflow-x-auto text-sm;
+}
+
+.post pre code {
+  @apply bg-transparent p-0;
+}
+
+.post blockquote {
+  @apply border-l-2 border-white/30 pl-4 italic;
+}
+
+.post img {
+  @apply mx-auto border border-white/10 bg-white;
+}
+
+.post table {
+  @apply block overflow-x-auto text-sm;
+}
+
+.post :is(th, td) {
+  @apply border border-white/20 px-3 py-2 text-left;
 }

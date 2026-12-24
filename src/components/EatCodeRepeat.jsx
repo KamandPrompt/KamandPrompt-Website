@@ -40,7 +40,7 @@ const EatCodeRepeat = () => {
   return (
     <section
       ref={containerRef}
-      className="relative py-32 overflow-hidden bg-black font-mono"
+      className="relative py-32 overflow-hidden font-mono"
     >
       {/* Top Border */}
       <div className="absolute top-0 left-0 right-0 h-px bg-white/10" />

@@ -1,9 +1,10 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { Instagram, Linkedin } from 'lucide-react';
+import { ArrowUpRight, Github, Instagram, Linkedin } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const TeamCard = ({ imageUrl, name, role, linkedin, instagram, className }) => {
+const LINK_CLASS = 'p-2 border border-white/30 text-white/60 hover:text-white hover:border-white transition-all duration-200';
+
+const TeamCard = ({ imageUrl, name, role, detail, projectUrl, github, linkedin, instagram, className }) => {
   const getInitials = (name) => {
     return name
       .split(' ')
@@ -12,6 +13,13 @@ const TeamCard = ({ imageUrl, name, role, linkedin, instagram, className }) => {
       .toUpperCase()
       .slice(0, 2);
   };
+
+  const links = [
+    { href: projectUrl, label: `${name}'s project`, icon: ArrowUpRight },
+    { href: github, label: `${name} on GitHub`, icon: Github },
+    { href: instagram, label: `${name} on Instagram`, icon: Instagram },
+    { href: linkedin, label: `${name} on LinkedIn`, icon: Linkedin },
+  ].filter(({ href }) => href);
 
   return (
     <div
@@ -45,12 +53,12 @@ const TeamCard = ({ imageUrl, name, role, linkedin, instagram, className }) => {
           </div>
         )}
 
-        {/* Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-80" />
+        {/* Overlay, so a name on top of the photo stays readable */}
+        {!detail && <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-80" />}
       </div>
 
       {/* Content */}
-      <div className="absolute bottom-0 left-0 right-0 p-4">
+      <div className={cn('p-4', detail ? 'border-t border-white/20' : 'absolute bottom-0 left-0 right-0')}>
         {/* Role */}
         {role && (
           <div className="mb-1 sm:mb-2 text-[10px] sm:text-xs text-white/50 group-hover:text-white/30 uppercase tracking-wider transition-colors duration-300">
@@ -63,28 +71,17 @@ const TeamCard = ({ imageUrl, name, role, linkedin, instagram, className }) => {
           {name}
         </h3>
 
-        {/* Social Links */}
-        <div className="flex items-center gap-2">
-          {instagram && (
-            <a
-              href={instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 border border-white/30 text-white/60 hover:text-white hover:border-white transition-all duration-200"
-            >
-              <Instagram className="w-4 h-4" />
+        {detail && (
+          <p className="text-[11px] sm:text-xs text-white/60 line-clamp-3 mb-3">{detail}</p>
+        )}
+
+        {/* Links */}
+        <div className="flex flex-wrap items-center gap-2">
+          {links.map(({ href, label, icon: Icon }) => (
+            <a key={label} href={href} aria-label={label} title={label} target="_blank" rel="noopener noreferrer" className={LINK_CLASS}>
+              <Icon className="w-4 h-4" />
             </a>
-          )}
-          {linkedin && (
-            <a
-              href={linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 border border-white/30 text-white/60 hover:text-white hover:border-white transition-all duration-200"
-            >
-              <Linkedin className="w-4 h-4" />
-            </a>
-          )}
+          ))}
         </div>
       </div>
     </div>

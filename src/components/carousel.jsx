@@ -44,10 +44,11 @@ const ModernCarousel = () => {
   }, [slides.length]);
 
   useEffect(() => {
-    if (!isAutoPlaying || isDragging) return;
+    // Nothing to advance until slides load (index % 0 would be NaN)
+    if (!isAutoPlaying || isDragging || slides.length === 0) return;
     const interval = setInterval(nextSlide, 5000);
     return () => clearInterval(interval);
-  }, [isAutoPlaying, isDragging, nextSlide]);
+  }, [isAutoPlaying, isDragging, nextSlide, slides.length]);
 
   // Drag handling
   const handleDragEnd = (e, { offset, velocity }) => {
@@ -106,7 +107,11 @@ const ModernCarousel = () => {
     }
   };
 
-  if (loading || slides.length === 0) return null;
+  // Hold the carousel's space while loading so the page doesn't jump
+  if (loading) {
+    return <div className="w-full max-w-6xl mx-auto aspect-[16/9] md:aspect-[21/9] bg-white/5 animate-pulse" />;
+  }
+  if (slides.length === 0) return null;
 
   return (
     <div className="relative w-full max-w-6xl mx-auto font-mono">
@@ -180,12 +185,14 @@ const ModernCarousel = () => {
         {/* Navigation Arrows */}
         <button
           onClick={() => paginate(-1)}
+          aria-label="Previous event"
           className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center border border-white/20 text-white/40 hover:text-white hover:border-white/60 hover:bg-white/5 transition-all z-10"
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
         <button
           onClick={() => paginate(1)}
+          aria-label="Next event"
           className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center border border-white/20 text-white/40 hover:text-white hover:border-white/60 hover:bg-white/5 transition-all z-10"
         >
           <ChevronRight className="w-6 h-6" />
@@ -194,6 +201,7 @@ const ModernCarousel = () => {
         {/* Play/Pause */}
         <button
           onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+          aria-label={isAutoPlaying ? 'Pause slideshow' : 'Play slideshow'}
           className="absolute top-4 right-4 w-10 h-10 flex items-center justify-center border border-white/20 text-white/40 hover:text-white hover:border-white/60 transition-all z-10"
         >
           {isAutoPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -210,6 +218,8 @@ const ModernCarousel = () => {
               setCurrentIndex(index);
             }}
             className="group relative"
+            aria-label={`Show ${slide.title}`}
+            aria-current={currentIndex === index}
           >
             <span className={`text-sm font-mono transition-all ${currentIndex === index ? 'text-white' : 'text-white/30 hover:text-white/60'
               }`}>

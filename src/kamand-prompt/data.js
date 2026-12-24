@@ -1,4 +1,12 @@
 // Terminal configuration and commands for Kamand Prompt
+import { getAlumni, getEvents, getTeam, getGsoc, getCompete, getPosts, getProjects, getResources } from '../api';
+import { formatDate, splitEvents } from '../eventDates';
+import { MAX_PROJECTS } from '../githubProjects';
+import { CLUB_EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL, WEBSITE_URL } from '../siteConfig';
+import { countGsocSelections, countMembers } from '../stats';
+
+// "https://www.example.com/page/" -> "example.com/page"
+const short = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 export const ASCII_ART = {
   logo: `
@@ -20,7 +28,7 @@ export const ASCII_ART = {
                 ||     ||
 `,
   fastfetch: `
-       .---.        pc@students.iitmandi.ac.in
+       .---.        ${CLUB_EMAIL}
       /     \\       ----------------------
       \\.@-@./       OS: KamandPrompt
       /\`\\_/\`\\       Host: Programming Club IIT Mandi
@@ -31,23 +39,26 @@ export const ASCII_ART = {
 `,
 };
 
-const fetchFile = async (path) => {
-  try {
-    const res = await fetch(path);
-    if (!res.ok) throw new Error('File not found');
-    const data = await res.json();
-    return JSON.stringify(data, null, 2);
-  } catch (e) {
-    return null;
-  }
+// Files readable with `cat`, showing the same data as the pages
+const DATA_FILES = {
+  __proto__: null, // so `cat constructor` finds nothing
+  'gsoc.json': getGsoc,
+  'compete.json': getCompete,
+  'events.json': getEvents,
+  'resources.json': getResources,
+  'team.json': getTeam,
+  'alumni.json': getAlumni,
+  'posts.json': getPosts,
+  'projects.json': getProjects,
 };
 
 export const COMMANDS = {
+  __proto__: null, // so typing `constructor` is an unknown command
   ls: {
     description: 'List directory content',
     execute: async () => {
-      const dirs = ['home/', 'gsoc/', 'teams/', 'contact/', 'compete/', 'events/', 'resources/'];
-      const files = ['gsoc.json', 'compete.json', 'events.json', 'resources.json', 'team.json', 'projects.json'];
+      const dirs = ['home/', 'gsoc/', 'teams/', 'alumni/', 'contact/', 'compete/', 'events/', 'resources/', 'blog/'];
+      const files = Object.keys(DATA_FILES);
       const all = [...dirs, ...files].sort().join('   ');
       return {
         output: all,
@@ -64,25 +75,17 @@ export const COMMANDS = {
           type: 'error'
         };
       }
-      const filename = args.trim().toLowerCase();
-
-      // Map filenames to their public paths
-      const fileMap = {
-        'gsoc.json': '/gsoc/gsoc.json',
-        'compete.json': '/compete/compete.json',
-        'events.json': '/events/events.json',
-        'resources.json': '/resources/resources.json',
-        'team.json': '/team/json/all_members.json',
-        'projects.json': '/projectsData.json'
-      };
-
-      const path = fileMap[filename];
-      if (path) {
-        const content = await fetchFile(path);
-        if (content) {
+      const loadFile = DATA_FILES[args.trim().toLowerCase()];
+      if (loadFile) {
+        try {
           return {
-            output: content,
+            output: JSON.stringify(await loadFile(), null, 2),
             type: 'info'
+          };
+        } catch {
+          return {
+            output: `cat: ${args}: Could not load file, try again later`,
+            type: 'error'
           };
         }
       }
@@ -94,16 +97,15 @@ export const COMMANDS = {
     }
   },
   events: {
-    description: 'List upcoming events',
+    description: 'List events',
     execute: async () => {
       try {
-        const res = await fetch('/events/events.json');
-        const data = await res.json();
-        const events = data.events?.slice(0, 5) || [];
-        let output = `\nEVENTS & WORKSHOPS\n━━━━━━━━━━━━━━━━━━━━━━\n\n`;
-        events.forEach((e, i) => {
-          output += `${i + 1}. ${e.title}\n   └─ ${e.date} | ${e.category}\n\n`;
-        });
+        const data = await getEvents();
+        const { upcoming, past } = splitEvents(data.events);
+        const list = (events) =>
+          events.map((e, i) => `${i + 1}. ${e.title}\n   └─ ${formatDate(e.date)} | ${e.category}\n\n`).join('');
+        let output = `\nUPCOMING EVENTS\n━━━━━━━━━━━━━━━━━━━━━━\n\n${list(upcoming) || 'Nothing scheduled right now.\n\n'}`;
+        output += `PAST EVENTS\n━━━━━━━━━━━━━━━━━━━━━━\n\n${list(past.slice(0, 5))}`;
         output += `Type 'cd events' to see the full list!`;
         return { output, type: 'info' };
       } catch {
@@ -115,8 +117,7 @@ export const COMMANDS = {
     description: 'List upcoming competitions',
     execute: async () => {
       try {
-        const res = await fetch('/compete/compete.json');
-        const data = await res.json();
+        const data = await getCompete();
         const comps = data.competitions?.slice(0, 5) || [];
         let output = `\nCOMPETITIONS\n━━━━━━━━━━━━━━━━\n\n`;
         comps.forEach((c, i) => {
@@ -133,8 +134,7 @@ export const COMMANDS = {
     description: 'List learning resources',
     execute: async () => {
       try {
-        const res = await fetch('/resources/resources.json');
-        const data = await res.json();
+        const data = await getResources();
         const categories = data.categories || [];
         let output = `\nLEARNING RESOURCES\n━━━━━━━━━━━━━━━━━━━━━━\n\n`;
         categories.forEach((c, i) => {
@@ -164,6 +164,7 @@ INFO COMMANDS
   contact     Contact information
   socials     Social media links
   gsoc        GSoC selections info
+  blog        List blog posts
   projects    Our projects
   skills      Tech stack we use
   join        How to join us
@@ -188,19 +189,18 @@ FUN COMMANDS
   history     Command history
 
 Type any command and press Enter!
+Press \` on any page to open this terminal, Esc to close it.
 `,
       type: 'success'
     })
   },
-  // ... (rest of the file content unchanged, just ensuring correct context for replacement if needed, 
-  // but since we are replacing a large block, I'll stick to replacing logical sections or use multi_replace if needed. 
-  // Actually, I'll use multi_replace to be safer and disjointed edits).
-
-
   about: {
     description: 'About Kamand Prompt',
-    execute: () => ({
-      output: `
+    execute: async () => {
+      const members = await getTeam().then(countMembers).catch(() => null);
+      const membersLine = members === null ? '' : `│${`  Members: ${members}`.padEnd(45)}│\n`;
+      return {
+        output: `
 ┌─────────────────────────────────────────────┐
 │           KAMAND PROMPT                     │
 │     The Programming Club @ IIT Mandi        │
@@ -212,30 +212,33 @@ Type any command and press Enter!
 │  Mission: Foster coding culture             │
 │  Est: 2014                                  │
 │  Home: IIT Mandi, Kamand Campus             │
-│  Members: 50+                               │
-│                                             │
+${membersLine}│                                             │
 │  We organize workshops, hackathons,         │
 │  coding competitions, and contribute        │
 │  to open source projects.                   │
 │                                             │
 └─────────────────────────────────────────────┘
 `,
-      type: 'info'
-    })
+        type: 'info'
+      };
+    }
   },
 
   team: {
     description: 'Meet our team',
     execute: async () => {
       try {
-        const res = await fetch('/team/json/all_members.json');
-        const data = await res.json();
+        const data = await getTeam();
         let output = `\nTEAM KAMAND PROMPT\n━━━━━━━━━━━━━━━━━━━━━\n\n`;
-        const roles = ['Coordinator', 'Co-coordinator', 'Mentor', 'Domain Lead'];
-        roles.forEach(role => {
-          const members = data.filter(m => m.position?.toLowerCase().includes(role.toLowerCase()));
+        const headings = {
+          'Coordinator': 'COORDINATOR',
+          'Co coordinators': 'CO-COORDINATORS',
+          'Domain Leads': 'DOMAIN LEADS',
+        };
+        Object.entries(headings).forEach(([role, heading]) => {
+          const members = data.roles.find(r => r.role === role)?.members || [];
           if (members.length > 0) {
-            output += `>  ${role.toUpperCase()}S\n`;
+            output += `>  ${heading}\n`;
             members.forEach(m => output += `    └─ ${m.name}\n`);
             output += `\n`;
           }
@@ -250,22 +253,26 @@ Type any command and press Enter!
 
   contact: {
     description: 'Contact information',
-    execute: () => ({
-      output: `
+    execute: async () => {
+      const team = await getTeam().catch(() => null);
+      const coordinator = team?.roles.find((r) => r.role === 'Coordinator')?.members[0];
+      const phoneLine = coordinator?.phone ? `Phone: ${coordinator.phone} (${coordinator.name})\n` : '';
+      return {
+        output: `
 CONTACT US
 ━━━━━━━━━━━━━
 
-Email: pc@students.iitmandi.ac.in
-Phone: +91 94185 39191
-Location: IIT Mandi, Kamand, HP
+Email: ${CLUB_EMAIL}
+${phoneLine}Location: IIT Mandi, Kamand, HP
 
 Online:
-   └─ Website: https://pc.iitmandi.co.in/
+   └─ Website: ${WEBSITE_URL}
 
 Type 'socials' to see our social links!
 `,
-      type: 'info'
-    })
+        type: 'info'
+      };
+    }
   },
 
   socials: {
@@ -276,13 +283,13 @@ FOLLOW US
 ━━━━━━━━━━━━
 
 Instagram: @kamandprompt
-   └─ instagram.com/kamandprompt
+   └─ ${short(INSTAGRAM_URL)}
 
 LinkedIn: Programming Club IIT Mandi
-   └─ www.linkedin.com/company/programming-club-iit-mandi/
+   └─ ${short(LINKEDIN_URL)}
 
 GitHub: KamandPrompt
-   └─ github.com/KamandPrompt
+   └─ ${short(GITHUB_URL)}
 
 Join our community! Type 'join' to learn how.
 `,
@@ -290,21 +297,37 @@ Join our community! Type 'join' to learn how.
     })
   },
 
+  blog: {
+    description: 'List blog posts',
+    execute: async () => {
+      try {
+        const { posts } = await getPosts();
+        let output = `\nBLOG\n━━━━━━━━━━━━━━━\n\n`;
+        posts.slice(0, 5).forEach((post, i) => {
+          output += `${i + 1}. ${post.title}\n   └─ ${post.author} | ${formatDate(post.date)}\n\n`;
+        });
+        output += `Type 'cd blog' to read them!`;
+        return { output, type: 'info' };
+      } catch {
+        return { output: 'Visit /blog page to read our posts.', type: 'info' };
+      }
+    }
+  },
+
   gsoc: {
     description: 'GSoC info',
     execute: async () => {
       try {
-        const res = await fetch('/gsoc/gsoc.json');
-        const data = await res.json();
+        const data = await getGsoc();
         const years = data.years || [];
-        const totalSelections = years.reduce((acc, y) => acc + (y.selections?.length || 0), 0);
+        const totalSelections = countGsocSelections(data);
         let output = `\nGOOGLE SUMMER OF CODE\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
         output += `Total Selections: ${totalSelections}\n\n`;
         output += `By Year:\n`;
         years.slice(0, 4).forEach(y => {
           output += `  > ${y.year} - ${y.selections?.length || 0} selections\n`;
           y.selections?.slice(0, 2).forEach(s => {
-            output += `     └─ ${s.name}\n`;
+            output += `     └─ ${s.name}${s.organization ? ` (${s.organization})` : ''}\n`;
           });
           if (y.selections?.length > 2) output += `     ... and ${y.selections.length - 2} more\n`;
           output += `\n`;
@@ -321,16 +344,15 @@ Join our community! Type 'join' to learn how.
     description: 'Our projects',
     execute: async () => {
       try {
-        const res = await fetch('/projectsData.json');
-        const projects = await res.json();
+        const projects = (await getProjects()).slice(0, MAX_PROJECTS);
         let output = `\nOUR PROJECTS\n━━━━━━━━━━━━━━━\n\n`;
         projects.forEach((p, i) => {
           output += `${i + 1}. ${p.title}\n   └─ ${p.description.substring(0, 80)}...\n\n`;
         });
-        output += `Visit: github.com/KamandPrompt`;
+        output += `Visit: ${short(GITHUB_URL)}`;
         return { output, type: 'info' };
       } catch {
-        return { output: 'Visit github.com/KamandPrompt for our projects.', type: 'info' };
+        return { output: `Visit ${short(GITHUB_URL)} for our projects.`, type: 'info' };
       }
     }
   },
@@ -387,8 +409,8 @@ How to join:
 
 We recruit at the start of each year.
 
-Follow: instagram.com/kamandprompt
-Query: pc@students.iitmandi.ac.in
+Follow: ${short(INSTAGRAM_URL)}
+Query: ${CLUB_EMAIL}
 `,
       type: 'success'
     })
@@ -468,8 +490,8 @@ Knock, knock, Neo.
 
 // Special command handlers
 export const handleSpecialCommands = (input, history) => {
-  const parts = input.trim().toLowerCase().split(' ');
-  const cmd = parts[0];
+  const parts = input.trim().split(' ');
+  const cmd = parts[0].toLowerCase();
   const args = parts.slice(1).join(' ');
 
   // Echo command
@@ -512,15 +534,18 @@ Maybe try 'help' instead?`,
   // CD navigation
   if (cmd === 'cd') {
     // Strip trailing slash if present (e.g., 'teams/' -> 'teams')
-    const target = args.replace(/\/$/, '');
+    const target = args.toLowerCase().replace(/\/$/, '');
 
     const routes = {
+      __proto__: null,
       'home': '/home',
       '~': '/home',
       '/': '/home',
       'gsoc': '/gsoc',
       'team': '/teams',
       'teams': '/teams',
+      'alumni': '/alumni',
+      'blog': '/blog',
       'contact': '/contact',
       'compete': '/compete',
       'hackathons': '/compete',

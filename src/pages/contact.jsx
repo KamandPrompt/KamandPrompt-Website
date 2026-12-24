@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Phone, Send, Instagram, Linkedin, Github, User, AtSign, MessageSquare, Terminal } from 'lucide-react';
+import { Mail, Phone, Send, Instagram, Linkedin, Github, Terminal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { getTeam, getAssetUrl } from '../api';
-import { applyRoleOverrides } from '../teamOverrides';
-
-const COORDINATOR_PHONE = '+91 75977 59385';
+import { CLUB_EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL } from '../siteConfig';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -21,10 +19,9 @@ const Contact = () => {
   React.useEffect(() => {
     getTeam()
       .then(data => {
-        const overridden = applyRoleOverrides(data);
-        const coordRole = overridden.roles.find(r => r.role === 'Coordinator');
+        const coordRole = data.roles.find(r => r.role === 'Coordinator');
         if (coordRole && coordRole.members.length > 0) {
-          setCoordinator({ ...coordRole.members[0], phone: COORDINATOR_PHONE });
+          setCoordinator(coordRole.members[0]);
         }
       })
       .catch(err => console.error('Failed to load coordinator:', err));
@@ -37,26 +34,27 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const receiverEmail = 'pc@students.iitmandi.ac.in';
     const subject = `Contact from ${formData.name}`;
-    const body = `Name: ${formData.name}%0D%0AEmail: ${formData.email}%0D%0A%0D%0AMessage:%0D%0A${formData.message}`;
-    const mailtoLink = `mailto:${receiverEmail}?subject=${encodeURIComponent(subject)}&body=${body}`;
+    const body = `Name: ${formData.name}\r\nEmail: ${formData.email}\r\n\r\nMessage:\r\n${formData.message}`;
+    const mailtoLink = `mailto:${CLUB_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailtoLink;
   };
 
   const contactInfo = [
-    { icon: Mail, label: 'EMAIL', value: 'pc@students.iitmandi.ac.in', href: 'mailto:pc@students.iitmandi.ac.in' },
-    { icon: Phone, label: 'PHONE', value: COORDINATOR_PHONE, href: 'tel:+917597759385' },
+    { icon: Mail, label: 'EMAIL', value: CLUB_EMAIL, href: `mailto:${CLUB_EMAIL}` },
+    ...(coordinator?.phone
+      ? [{ icon: Phone, label: 'PHONE', value: coordinator.phone, href: `tel:${coordinator.phone.replace(/\s/g, '')}` }]
+      : []),
   ];
 
   const socialLinks = [
-    { icon: Github, href: 'https://github.com/KamandPrompt', label: 'GITHUB' },
-    { icon: Instagram, href: 'https://www.instagram.com/kamandprompt/', label: 'INSTAGRAM' },
-    { icon: Linkedin, href: 'https://www.linkedin.com/company/programming-club-iit-mandi/', label: 'LINKEDIN' },
+    { icon: Github, href: GITHUB_URL, label: 'GITHUB' },
+    { icon: Instagram, href: INSTAGRAM_URL, label: 'INSTAGRAM' },
+    { icon: Linkedin, href: LINKEDIN_URL, label: 'LINKEDIN' },
   ];
 
   return (
-    <main className="relative min-h-screen bg-black pt-24 pb-16 font-mono">
+    <main className="relative min-h-screen pt-24 pb-16 font-mono">
       {/* Content */}
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
@@ -66,7 +64,7 @@ const Contact = () => {
           transition={{ duration: 0.4 }}
           className="text-center mb-16"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 border border-white/30 mb-8 text-sm text-white/50">
+          <div className="inline-flex items-center gap-2 px-4 py-2 border border-white/30 mb-8 text-sm text-white/50 bg-black">
             <Terminal className="w-4 h-4" />
             $ ./contact.sh --init
           </div>
@@ -152,7 +150,7 @@ const Contact = () => {
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2, duration: 0.4 }}
-              className="border border-white/30"
+              className="border border-white/30 bg-black"
             >
               <div className="px-4 py-2 border-b border-white/30 bg-white/5">
                 <span className="text-xs text-white/50 uppercase">$ cat contact.txt</span>
@@ -182,7 +180,7 @@ const Contact = () => {
                 initial={{ opacity: 0, x: 30 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.3, duration: 0.4 }}
-                className="border border-white/30"
+                className="border border-white/30 bg-black"
               >
                 <div className="px-4 py-2 border-b border-white/30 bg-white/5">
                   <span className="text-xs text-white/50 uppercase">$ whoami --coordinator</span>
@@ -207,19 +205,19 @@ const Contact = () => {
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.4, duration: 0.4 }}
-              className="border border-white/30"
+              className="border border-white/30 bg-black"
             >
               <div className="px-4 py-2 border-b border-white/30 bg-white/5">
                 <span className="text-xs text-white/50 uppercase">$ ls /socials</span>
               </div>
-              <div className="p-6 flex gap-4">
+              <div className="p-6 flex gap-2 sm:gap-4">
                 {socialLinks.map((social) => (
                   <a
                     key={social.label}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 p-4 border border-white/20 text-center hover:border-white transition-all group"
+                    className="flex-1 px-1 py-4 sm:px-4 border border-white/20 text-center hover:border-white transition-all group"
                   >
                     <social.icon className="w-6 h-6 mx-auto mb-2 text-white/50 group-hover:text-white" />
                     <span className="text-xs text-white/50 group-hover:text-white">

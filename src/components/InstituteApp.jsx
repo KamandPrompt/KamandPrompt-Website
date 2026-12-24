@@ -7,14 +7,14 @@ const PLAY_STORE_LINK =
 
 const InstituteApp = () => {
   return (
-    <section className="relative py-24 border-t border-white/20 bg-black font-mono overflow-hidden">
+    <section className="relative py-24 border-t border-white/20 font-mono overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="flex flex-col md:flex-row items-center justify-between gap-10 border border-white/10 rounded-2xl px-8 py-12 md:px-16"
+          className="flex flex-col md:flex-row items-center justify-between gap-10 border border-white/10 bg-black rounded-2xl px-8 py-12 md:px-16"
         >
           <div className="text-center md:text-left">
             <div className="flex items-center justify-center md:justify-start gap-4 mb-6">

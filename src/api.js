@@ -6,11 +6,13 @@
  * For production, it can point to a GitHub raw content URL.
  */
 
+import { getGithubProjects } from './githubProjects';
+
 // Configure this to your GitHub raw content URL when deploying
 // Example: 'https://raw.githubusercontent.com/KamandPrompt/club-data/main'
 const BASE_URL = "https://raw.githubusercontent.com/KamandPrompt/website-data/main";
 
-// In-memory cache for fetched data
+// In-memory cache of requests, so simultaneous callers share one fetch
 const cache = new Map();
 
 /**
@@ -44,29 +46,36 @@ export const getAssetUrl = (path, prefix = '') => {
 };
 
 /**
- * Generic fetch wrapper with caching and error handling
+ * Run a loader once per key and share its result with every caller
  */
-const fetchData = async (endpoint) => {
-    const cacheKey = endpoint;
-
-    // Return cached data if available
-    if (cache.has(cacheKey)) {
-        return cache.get(cacheKey);
+const cached = (key, load) => {
+    if (cache.has(key)) {
+        return cache.get(key);
     }
 
-    try {
-        const response = await fetch(`${BASE_URL}${endpoint}`);
-        if (!response.ok) {
-            throw new Error(`Failed to fetch ${endpoint}: ${response.status}`);
-        }
-        const data = await response.json();
-        cache.set(cacheKey, data);
-        return data;
-    } catch (error) {
-        console.error(`API Error fetching ${endpoint}:`, error);
+    const request = load().catch((error) => {
+        // Forget failed requests so the next caller can retry
+        cache.delete(key);
+        console.error(`API Error fetching ${key}:`, error);
         throw error;
-    }
+    });
+
+    cache.set(key, request);
+    return request;
 };
+
+const fetchJson = async (url) => {
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Failed to fetch ${url}: ${response.status}`);
+    }
+    return response.json();
+};
+
+/**
+ * Fetch a file from the website-data repo
+ */
+const fetchData = (endpoint) => cached(endpoint, () => fetchJson(`${BASE_URL}${endpoint}`));
 
 /**
  * Clear the data cache (useful for forcing refresh)
@@ -90,6 +99,30 @@ export const getEvents = () => fetchData('/events/events.json');
 export const getTeam = () => fetchData('/team/json/all_members.json');
 
 /**
+ * Fetch past teams and the hall of fame
+ */
+export const getAlumni = () => fetchData('/team/json/alumni.json');
+
+/**
+ * Fetch the list of blog posts, without their text
+ */
+export const getPosts = () => fetchData('/blog/posts.json');
+
+/**
+ * Fetch one blog post: its entry in posts.json plus its Markdown text
+ */
+export const getPost = (slug) => cached(`post ${slug}`, async () => {
+    const { posts } = await getPosts();
+    const post = posts.find((p) => p.slug === slug);
+    if (!post) return null;
+    const response = await fetch(`${BASE_URL}/blog/posts/${slug}.md`);
+    if (!response.ok) {
+        throw new Error(`Failed to fetch post ${slug}: ${response.status}`);
+    }
+    return { ...post, markdown: await response.text() };
+});
+
+/**
  * Fetch GSoC data
  */
 export const getGsoc = () => fetchData('/gsoc/gsoc.json');
@@ -100,9 +133,16 @@ export const getGsoc = () => fetchData('/gsoc/gsoc.json');
 export const getCompete = () => fetchData('/compete/compete.json');
 
 /**
- * Fetch projects data
+ * Fetch projects from the club's GitHub repos, falling back to projectsData.json
  */
-export const getProjects = () => fetchData('/projectsData.json');
+export const getProjects = () => cached('projects', async () => {
+    try {
+        return await getGithubProjects();
+    } catch (error) {
+        console.warn('GitHub is unavailable, using the saved project list:', error);
+        return fetchData('/projectsData.json');
+    }
+});
 
 /**
  * Fetch resources data
@@ -116,7 +156,8 @@ export const getResources = () => fetchData('/resources/resources.json');
 /**
  * Preload all essential data for the website
  * Returns a promise that resolves when all data is loaded
- * Used by the Preloader component
+ * Runs in the background so later page visits are instant
+ * Projects are left out to save GitHub requests: only home and the terminal use them
  */
 export const preloadAllData = async (onProgress) => {
     const endpoints = [
@@ -124,7 +165,6 @@ export const preloadAllData = async (onProgress) => {
         { name: 'Team', fn: getTeam },
         { name: 'GSoC', fn: getGsoc },
         { name: 'Competitions', fn: getCompete },
-        { name: 'Projects', fn: getProjects },
         { name: 'Resources', fn: getResources },
     ];
 
@@ -157,6 +197,9 @@ export const preloadAllData = async (onProgress) => {
 export default {
     getEvents,
     getTeam,
+    getAlumni,
+    getPosts,
+    getPost,
     getGsoc,
     getCompete,
     getProjects,
