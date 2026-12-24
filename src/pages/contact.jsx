@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Phone, Send, Instagram, Linkedin, Github, User, AtSign, MessageSquare, Terminal } from 'lucide-react';
+import { Mail, Phone, Send, Instagram, Linkedin, Github, Terminal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -210,14 +210,14 @@ const Contact = () => {
               <div className="px-4 py-2 border-b border-white/30 bg-white/5">
                 <span className="text-xs text-white/50 uppercase">$ ls /socials</span>
               </div>
-              <div className="p-6 flex gap-4">
+              <div className="p-6 flex gap-2 sm:gap-4">
                 {socialLinks.map((social) => (
                   <a
                     key={social.label}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 p-4 border border-white/20 text-center hover:border-white transition-all group"
+                    className="flex-1 px-1 py-4 sm:px-4 border border-white/20 text-center hover:border-white transition-all group"
                   >
                     <social.icon className="w-6 h-6 mx-auto mb-2 text-white/50 group-hover:text-white" />
                     <span className="text-xs text-white/50 group-hover:text-white">

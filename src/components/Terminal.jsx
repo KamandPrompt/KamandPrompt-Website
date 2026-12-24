@@ -17,9 +17,13 @@ const Terminal = ({ isOpen, onClose }) => {
 
     // Focus input when terminal opens or clicks anywhere in terminal
     useEffect(() => {
-        if (isOpen) {
-            setTimeout(() => inputRef.current?.focus(), 100);
-        }
+        if (!isOpen) return;
+        const opener = document.activeElement;
+        const timer = setTimeout(() => inputRef.current?.focus(), 100);
+        return () => {
+            clearTimeout(timer);
+            opener?.focus?.(); // hand keyboard focus back when the terminal closes
+        };
     }, [isOpen]);
 
     // Auto-scroll to bottom on new output
@@ -126,6 +130,9 @@ const Terminal = ({ isOpen, onClose }) => {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
                 transition={{ duration: 0.2 }}
+                role="dialog"
+                aria-label="Kamand Prompt terminal"
+                onKeyDown={(e) => e.key === 'Escape' && onClose()}
                 className={cn(
                     "fixed z-[200] flex items-center justify-center",
                     isMaximized ? "inset-0 p-0" : "inset-0 p-4 md:p-0"
@@ -223,7 +230,7 @@ const Terminal = ({ isOpen, onClose }) => {
                                 className="flex-1 bg-transparent outline-none border-none text-white placeholder-gray-600"
                                 autoComplete="off"
                                 spellCheck="false"
-                                autoFocus
+                                aria-label="Terminal command"
                             />
                         </div>
                     </div>

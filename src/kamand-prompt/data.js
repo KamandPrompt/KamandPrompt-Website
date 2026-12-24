@@ -183,15 +183,11 @@ FUN COMMANDS
   history     Command history
 
 Type any command and press Enter!
+Press \` on any page to open this terminal, Esc to close it.
 `,
       type: 'success'
     })
   },
-  // ... (rest of the file content unchanged, just ensuring correct context for replacement if needed, 
-  // but since we are replacing a large block, I'll stick to replacing logical sections or use multi_replace if needed. 
-  // Actually, I'll use multi_replace to be safer and disjointed edits).
-
-
   about: {
     description: 'About Kamand Prompt',
     execute: async () => {

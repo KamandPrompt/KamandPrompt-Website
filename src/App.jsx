@@ -4,6 +4,7 @@ import Footer from '../src/components/footer/Footer';
 import Header from './components/header';
 import Home from '../src/pages/home';
 import ScrollToTop from './components/ScrollToTop';
+import PageTitle from './components/PageTitle';
 import AsciiBackground from './components/AsciiBackground';
 import { preloadAllData } from './api';
 
@@ -29,8 +30,9 @@ function App() {
     return (
         <>
             <AsciiBackground />
-            <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <Router>
                 <ScrollToTop />
+                <PageTitle />
                 <Header />
                 <div className="main-content">
                     <Suspense fallback={<PageLoading />}>

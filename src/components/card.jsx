@@ -68,6 +68,7 @@ const TeamCard = ({ imageUrl, name, role, linkedin, instagram, className }) => {
           {instagram && (
             <a
               href={instagram}
+              aria-label={`${name} on Instagram`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2 border border-white/30 text-white/60 hover:text-white hover:border-white transition-all duration-200"
@@ -78,6 +79,7 @@ const TeamCard = ({ imageUrl, name, role, linkedin, instagram, className }) => {
           {linkedin && (
             <a
               href={linkedin}
+              aria-label={`${name} on LinkedIn`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2 border border-white/30 text-white/60 hover:text-white hover:border-white transition-all duration-200"

@@ -164,6 +164,7 @@ const Resources = () => {
                             {/* Category Header */}
                             <button
                                 onClick={() => toggleCategory(category.id)}
+                                aria-expanded={expandedCategory === category.id}
                                 className={`w-full flex items-center justify-between p-5 rounded-xl border transition-all duration-300 ${expandedCategory === category.id
                                     ? 'bg-[#1a1a1a] border-white/30'
                                     : 'bg-[#0d0d0d] border-white/10 hover:bg-[#141414] hover:border-white/20'

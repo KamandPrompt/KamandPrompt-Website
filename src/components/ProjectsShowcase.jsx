@@ -102,41 +102,38 @@ const ProjectShowcase = () => {
               className="project-item border-t border-white/10 bg-black px-4"
             >
               {/* Main Row - Clickable */}
-              <button
-                onClick={() => toggleExpand(index)}
-                className="w-full py-6 hover:bg-white/5 transition-colors text-left"
-              >
-                <div className="flex items-center justify-between">
+              <div className="relative">
+                <button
+                  onClick={() => toggleExpand(index)}
+                  aria-expanded={expandedIndex === index}
+                  className="w-full py-6 flex items-center justify-between hover:bg-white/5 transition-colors text-left"
+                >
                   {/* Left: Number + Title */}
-                  <div className="flex items-center gap-6">
+                  <div className="flex items-center gap-6 pr-14">
                     <span className="text-sm text-white/20 font-mono w-8">
                       {String(index + 1).padStart(2, '0')}
                     </span>
-                    <h3 className="text-xl md:text-3xl font-bold text-white/70 hover:text-white uppercase tracking-wide transition-colors">
+                    <h3 className="text-xl md:text-3xl font-bold text-white/70 hover:text-white uppercase tracking-wide transition-colors break-words min-w-0">
                       {project.title}
                     </h3>
                   </div>
-
-                  {/* Right: GitHub + Expand */}
-                  <div className="flex items-center gap-4">
-                    {project.Link && (
-                      <a
-                        href={project.Link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="p-2 text-white/30 hover:text-white transition-colors"
-                      >
-                        <Github className="w-5 h-5" />
-                      </a>
-                    )}
-                    <ChevronDown
-                      className={`w-5 h-5 text-white/30 transition-transform duration-300 ${expandedIndex === index ? 'rotate-180' : ''
-                        }`}
-                    />
-                  </div>
-                </div>
-              </button>
+                  <ChevronDown
+                    className={`w-5 h-5 shrink-0 text-white/30 transition-transform duration-300 ${expandedIndex === index ? 'rotate-180' : ''
+                      }`}
+                  />
+                </button>
+                {project.Link && (
+                  <a
+                    href={project.Link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${project.title} on GitHub`}
+                    className="absolute right-9 top-1/2 -translate-y-1/2 p-2 text-white/30 hover:text-white transition-colors"
+                  >
+                    <Github className="w-5 h-5" />
+                  </a>
+                )}
+              </div>
 
               {/* Expanded Content */}
               <AnimatePresence>
