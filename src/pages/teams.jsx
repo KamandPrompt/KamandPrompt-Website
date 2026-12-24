@@ -24,7 +24,7 @@ const Teams = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <p className="text-white/50 font-mono">Loading...</p>
       </div>
     );
@@ -32,7 +32,7 @@ const Teams = () => {
 
   if (!teamData) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <p className="text-white/50 font-mono">Failed to load team data</p>
       </div>
     );
@@ -45,7 +45,7 @@ const Teams = () => {
     .sort((a, b) => roleOrder.indexOf(a.role) - roleOrder.indexOf(b.role));
 
   return (
-    <div className="relative pt-24 min-h-screen w-full bg-black overflow-hidden flex flex-col items-center justify-center font-mono">
+    <div className="relative pt-24 min-h-screen w-full overflow-hidden flex flex-col items-center justify-center font-mono">
       <div className="relative z-10 text-center w-full max-w-7xl px-4">
         {/* Main Heading */}
         <div className="text-center mb-16 animate-fadeIn">

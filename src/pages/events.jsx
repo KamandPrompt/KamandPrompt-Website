@@ -3,8 +3,8 @@ import { Calendar, Layers, Terminal } from 'lucide-react';
 
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { ReactLenis } from '@studio-freight/react-lenis';
 import { getEvents, getAssetUrl } from '../api';
+import { applyEventOverrides } from '../dataOverrides';
 
 const Events = () => {
     const containerRef = useRef(null);
@@ -14,14 +14,7 @@ const Events = () => {
     useEffect(() => {
         getEvents()
             .then(data => {
-                const patched = {
-                    ...data,
-                    events: data.events.map(event => ({
-                        ...event,
-                        date: event.date ? event.date.replaceAll('2024', '2025') : event.date,
-                    })),
-                };
-                setData(patched);
+                setData(applyEventOverrides(data));
                 setLoading(false);
             })
             .catch(err => {
@@ -53,11 +46,11 @@ const Events = () => {
     }, { scope: containerRef, dependencies: [loading] });
 
     if (loading) {
-        return <div className="min-h-screen bg-black flex items-center justify-center text-white/50 font-mono">Loading...</div>;
+        return <div className="min-h-screen flex items-center justify-center text-white/50 font-mono">Loading...</div>;
     }
 
     return (
-        <main ref={containerRef} className="min-h-screen bg-black font-mono pt-24 pb-16 relative">
+        <main ref={containerRef} className="min-h-screen font-mono pt-24 pb-16 relative">
             {/* Background decoration - Monochrome */}
             <div className="fixed inset-0 pointer-events-none opacity-10">
                 <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/5 blur-[100px] rounded-full" />
@@ -104,6 +97,7 @@ const Events = () => {
                                             <img
                                                 src={getAssetUrl(event.image)}
                                                 alt={event.title}
+                                                loading="lazy"
                                                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-zinc-900 to-transparent" />

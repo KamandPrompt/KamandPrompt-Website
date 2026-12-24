@@ -1,19 +1,21 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import HeroSection from '../components/hero';
 import Carousel from '../components/carousel';
 import EatCodeRepeat from '../components/EatCodeRepeat';
-import ProjectShowcase from '../components/ProjectsShowcase';
 import InstituteApp from '../components/InstituteApp';
+
+// Far down the page and the only part of home that needs GSAP, so load it separately
+const ProjectShowcase = lazy(() => import('../components/ProjectsShowcase'));
 
 const Home = () => {
   return (
-    <main className="min-h-screen bg-black font-mono relative">
+    <main className="min-h-screen font-mono relative">
       {/* Hero Section */}
       <HeroSection />
 
       {/* Events Section */}
-      <section className="relative py-24 border-t border-white/20 bg-black">
+      <section className="relative py-24 border-t border-white/20">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
           <motion.div
@@ -46,7 +48,9 @@ const Home = () => {
       <InstituteApp />
 
       {/* Projects Section */}
-      <ProjectShowcase />
+      <Suspense fallback={<section className="min-h-screen" />}>
+        <ProjectShowcase />
+      </Suspense>
 
       {/* Divider */}
       <div className="border-t border-white/20" />

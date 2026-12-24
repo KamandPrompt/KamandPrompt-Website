@@ -10,7 +10,7 @@
 // Example: 'https://raw.githubusercontent.com/KamandPrompt/club-data/main'
 const BASE_URL = "https://raw.githubusercontent.com/KamandPrompt/website-data/main";
 
-// In-memory cache for fetched data
+// In-memory cache of requests, so simultaneous callers share one fetch
 const cache = new Map();
 
 /**
@@ -46,26 +46,28 @@ export const getAssetUrl = (path, prefix = '') => {
 /**
  * Generic fetch wrapper with caching and error handling
  */
-const fetchData = async (endpoint) => {
-    const cacheKey = endpoint;
-
-    // Return cached data if available
-    if (cache.has(cacheKey)) {
-        return cache.get(cacheKey);
+const fetchData = (endpoint) => {
+    if (cache.has(endpoint)) {
+        return cache.get(endpoint);
     }
 
-    try {
-        const response = await fetch(`${BASE_URL}${endpoint}`);
-        if (!response.ok) {
-            throw new Error(`Failed to fetch ${endpoint}: ${response.status}`);
+    const request = (async () => {
+        try {
+            const response = await fetch(`${BASE_URL}${endpoint}`);
+            if (!response.ok) {
+                throw new Error(`Failed to fetch ${endpoint}: ${response.status}`);
+            }
+            return await response.json();
+        } catch (error) {
+            // Forget failed requests so the next caller can retry
+            cache.delete(endpoint);
+            console.error(`API Error fetching ${endpoint}:`, error);
+            throw error;
         }
-        const data = await response.json();
-        cache.set(cacheKey, data);
-        return data;
-    } catch (error) {
-        console.error(`API Error fetching ${endpoint}:`, error);
-        throw error;
-    }
+    })();
+
+    cache.set(endpoint, request);
+    return request;
 };
 
 /**
@@ -116,7 +118,7 @@ export const getResources = () => fetchData('/resources/resources.json');
 /**
  * Preload all essential data for the website
  * Returns a promise that resolves when all data is loaded
- * Used by the Preloader component
+ * Runs in the background so later page visits are instant
  */
 export const preloadAllData = async (onProgress) => {
     const endpoints = [

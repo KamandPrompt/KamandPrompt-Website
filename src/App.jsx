@@ -1,58 +1,51 @@
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Footer from '../src/components/footer/Footer';
 import Header from './components/header';
 import Home from '../src/pages/home';
-import Gsoc from '../src/pages/gsoc';
-import Teams from '../src/pages/teams';
-import Compete from '../src/pages/compete';
-import Events from '../src/pages/events';
-import Resources from '../src/pages/resources';
-import Contact from './pages/contact';
 import ScrollToTop from './components/ScrollToTop';
-import Preloader from './components/Preloader';
+import AsciiBackground from './components/AsciiBackground';
 import { preloadAllData } from './api';
 
+// Each page is downloaded only when it is first visited
+const Gsoc = lazy(() => import('./pages/gsoc'));
+const Teams = lazy(() => import('./pages/teams'));
+const Compete = lazy(() => import('./pages/compete'));
+const Events = lazy(() => import('./pages/events'));
+const Resources = lazy(() => import('./pages/resources'));
+const Contact = lazy(() => import('./pages/contact'));
+const NotFound = lazy(() => import('./pages/not-found'));
+
+const PageLoading = () => (
+    <div className="min-h-screen flex items-center justify-center text-white/50 font-mono">Loading...</div>
+);
+
 function App() {
-    const [isLoading, setIsLoading] = useState(true);
-    const [loadProgress, setLoadProgress] = useState(0);
-
     useEffect(() => {
-        const loadData = async () => {
-            try {
-                await preloadAllData((progress) => {
-                    setLoadProgress(progress);
-                });
-            } catch (error) {
-                console.error('Preload error:', error);
-            } finally {
-                // Small delay to ensure smooth animation completion
-                setTimeout(() => {
-                    setIsLoading(false);
-                }, 500);
-            }
-        };
-
-        loadData();
+        // Fetch in the background; pages show as soon as their own data arrives
+        preloadAllData();
     }, []);
 
     return (
         <>
-            <Preloader isLoading={isLoading} progress={loadProgress} />
+            <AsciiBackground />
             <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
                 <ScrollToTop />
                 <Header />
-                <div className="main-content bg-black">
-                    <Routes>
-                        <Route path="/home" element={<Home />} />
-                        <Route path="/" element={<Home />} />
-                        <Route path="/gsoc" element={<Gsoc />} />
-                        <Route path="/teams" element={<Teams />} />
-                        <Route path="/compete" element={<Compete />} />
-                        <Route path="/events" element={<Events />} />
-                        <Route path="/resources" element={<Resources />} />
-                        <Route path="/contact" element={<Contact />} />
-                    </Routes>
+                <div className="main-content">
+                    <Suspense fallback={<PageLoading />}>
+                        <Routes>
+                            <Route path="/home" element={<Home />} />
+                            <Route path="/" element={<Home />} />
+                            <Route path="/gsoc" element={<Gsoc />} />
+                            <Route path="/teams" element={<Teams />} />
+                            <Route path="/compete" element={<Compete />} />
+                            <Route path="/events" element={<Events />} />
+                            <Route path="/resources" element={<Resources />} />
+                            <Route path="/contact" element={<Contact />} />
+                            <Route path="*" element={<NotFound />} />
+                        </Routes>
+                    </Suspense>
                 </div>
                 <Footer />
             </Router>

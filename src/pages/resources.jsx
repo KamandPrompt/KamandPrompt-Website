@@ -94,7 +94,7 @@ const Resources = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-black flex items-center justify-center text-white/50 font-mono">
+            <div className="min-h-screen flex items-center justify-center text-white/50 font-mono">
                 <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-white/50 rounded-full animate-pulse" />
                     <span>Loading resources...</span>
@@ -104,7 +104,7 @@ const Resources = () => {
     }
 
     return (
-        <main ref={containerRef} className="min-h-screen bg-black font-mono pt-24 pb-16 relative overflow-hidden">
+        <main ref={containerRef} className="min-h-screen font-mono pt-24 pb-16 relative overflow-hidden">
             {/* Background decoration - Monochrome */}
             <div className="fixed inset-0 pointer-events-none opacity-10">
                 <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/5 blur-[100px] rounded-full" />
@@ -133,7 +133,7 @@ const Resources = () => {
                             placeholder="Search resources..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/30 focus:outline-none focus:border-white/30 focus:bg-white/10 transition-all"
+                            className="w-full pl-12 pr-4 py-3 bg-[#0d0d0d] border border-white/10 rounded-lg text-white placeholder:text-white/30 focus:outline-none focus:border-white/30 focus:bg-[#1a1a1a] transition-all"
                             aria-label="Search resources"
                         />
                     </div>
@@ -147,7 +147,7 @@ const Resources = () => {
                         { label: 'Videos', value: data?.categories?.reduce((acc, c) => acc + (c.resources?.filter(r => r.type === 'Video').length || 0), 0) || 0 },
                         { label: 'Guides', value: data?.categories?.reduce((acc, c) => acc + (c.resources?.filter(r => r.type === 'Book' || r.type === 'FolderOpen').length || 0), 0) || 0 },
                     ].map((stat, i) => (
-                        <div key={i} className="bg-white/5 border border-white/10 rounded-lg p-4 text-center hover:bg-white/10 hover:border-white/20 transition-all">
+                        <div key={i} className="bg-[#0d0d0d] border border-white/10 rounded-lg p-4 text-center hover:bg-[#1a1a1a] hover:border-white/20 transition-all">
                             <div className="text-2xl md:text-3xl font-bold text-white mb-1">{stat.value}</div>
                             <div className="text-xs text-white/50 uppercase tracking-wider">{stat.label}</div>
                         </div>
@@ -165,8 +165,8 @@ const Resources = () => {
                             <button
                                 onClick={() => toggleCategory(category.id)}
                                 className={`w-full flex items-center justify-between p-5 rounded-xl border transition-all duration-300 ${expandedCategory === category.id
-                                    ? 'bg-white/10 border-white/30'
-                                    : 'bg-white/5 border-white/10 hover:bg-white/8 hover:border-white/20'
+                                    ? 'bg-[#1a1a1a] border-white/30'
+                                    : 'bg-[#0d0d0d] border-white/10 hover:bg-[#141414] hover:border-white/20'
                                     }`}
                             >
                                 <div className="flex items-center gap-4">
@@ -198,7 +198,7 @@ const Resources = () => {
                                             href={resource.link}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="flex items-center justify-between p-4 bg-zinc-900/80 border border-zinc-800 rounded-lg hover:bg-zinc-800 hover:border-zinc-700 transition-all group/item"
+                                            className="flex items-center justify-between p-4 bg-zinc-900 border border-zinc-800 rounded-lg hover:bg-zinc-800 hover:border-zinc-700 transition-all group/item"
                                         >
                                             <div className="flex items-center gap-3">
                                                 <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white/70">
@@ -217,7 +217,7 @@ const Resources = () => {
 
                                     {/* Practice Section */}
                                     {category.practice && category.practice.length > 0 && (
-                                        <div className="mt-4 pt-4 border-t border-white/10">
+                                        <div className="mt-4 p-4 border-t border-white/10 bg-black">
                                             <h4 className="text-xs font-bold text-white/50 uppercase tracking-wider mb-3">
                                                 Practice Tasks
                                             </h4>

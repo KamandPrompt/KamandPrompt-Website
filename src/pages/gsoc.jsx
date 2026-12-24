@@ -2,15 +2,7 @@ import React from 'react';
 import Card from '../components/card';
 import { Terminal } from 'lucide-react';
 import { getGsoc, getAssetUrl } from '../api';
-
-const GSOC_2026 = {
-  year: 2026,
-  selections: [
-    { name: 'Garvit Khandelwal', imageUrl: '' },
-    { name: 'Anish Kumar', imageUrl: '' },
-    { name: 'Naren', imageUrl: '' },
-  ],
-};
+import { applyGsocOverrides } from '../dataOverrides';
 
 const Gsoc = () => {
   const [data, setData] = React.useState(null);
@@ -19,10 +11,7 @@ const Gsoc = () => {
   React.useEffect(() => {
     getGsoc()
       .then(data => {
-        const years = data.years.some(y => y.year === GSOC_2026.year)
-          ? data.years
-          : [GSOC_2026, ...data.years];
-        setData({ ...data, years });
+        setData(applyGsocOverrides(data));
         setLoading(false);
       })
       .catch(err => {
@@ -31,11 +20,11 @@ const Gsoc = () => {
       });
   }, []);
 
-  if (loading) return <div className="min-h-screen bg-black flex items-center justify-center text-white/50">Loading...</div>;
-  if (!data) return <div className="min-h-screen bg-black flex items-center justify-center text-white/50">Error loading data</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-white/50">Loading...</div>;
+  if (!data) return <div className="min-h-screen flex items-center justify-center text-white/50">Error loading data</div>;
 
   return (
-    <div className="relative bg-black min-h-screen">
+    <div className="relative min-h-screen">
       {/* Content wrapper */}
       <div className="relative z-10 text-center pt-24 px-4">
         {/* Header */}

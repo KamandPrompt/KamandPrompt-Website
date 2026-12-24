@@ -44,10 +44,11 @@ const ModernCarousel = () => {
   }, [slides.length]);
 
   useEffect(() => {
-    if (!isAutoPlaying || isDragging) return;
+    // Nothing to advance until slides load (index % 0 would be NaN)
+    if (!isAutoPlaying || isDragging || slides.length === 0) return;
     const interval = setInterval(nextSlide, 5000);
     return () => clearInterval(interval);
-  }, [isAutoPlaying, isDragging, nextSlide]);
+  }, [isAutoPlaying, isDragging, nextSlide, slides.length]);
 
   // Drag handling
   const handleDragEnd = (e, { offset, velocity }) => {
@@ -106,7 +107,11 @@ const ModernCarousel = () => {
     }
   };
 
-  if (loading || slides.length === 0) return null;
+  // Hold the carousel's space while loading so the page doesn't jump
+  if (loading) {
+    return <div className="w-full max-w-6xl mx-auto aspect-[16/9] md:aspect-[21/9] bg-white/5 animate-pulse" />;
+  }
+  if (slides.length === 0) return null;
 
   return (
     <div className="relative w-full max-w-6xl mx-auto font-mono">

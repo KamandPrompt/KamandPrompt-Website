@@ -9,7 +9,7 @@ function Footer() {
   ];
 
   return (
-    <footer className="bg-black font-mono border-t border-white/10">
+    <footer className="font-mono border-t border-white/10">
       {/* Main Section */}
       <div className="max-w-7xl mx-auto px-6 py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">

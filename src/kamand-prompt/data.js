@@ -1,4 +1,7 @@
 // Terminal configuration and commands for Kamand Prompt
+import { getEvents, getTeam, getGsoc, getCompete, getProjects, getResources } from '../api';
+import { applyEventOverrides, applyGsocOverrides } from '../dataOverrides';
+import { applyRoleOverrides } from '../teamOverrides';
 
 export const ASCII_ART = {
   logo: `
@@ -31,15 +34,14 @@ export const ASCII_ART = {
 `,
 };
 
-const fetchFile = async (path) => {
-  try {
-    const res = await fetch(path);
-    if (!res.ok) throw new Error('File not found');
-    const data = await res.json();
-    return JSON.stringify(data, null, 2);
-  } catch (e) {
-    return null;
-  }
+// Files readable with `cat`, showing the same data as the pages
+const DATA_FILES = {
+  'gsoc.json': async () => applyGsocOverrides(await getGsoc()),
+  'compete.json': getCompete,
+  'events.json': async () => applyEventOverrides(await getEvents()),
+  'resources.json': getResources,
+  'team.json': async () => applyRoleOverrides(await getTeam()),
+  'projects.json': getProjects,
 };
 
 export const COMMANDS = {
@@ -64,25 +66,17 @@ export const COMMANDS = {
           type: 'error'
         };
       }
-      const filename = args.trim().toLowerCase();
-
-      // Map filenames to their public paths
-      const fileMap = {
-        'gsoc.json': '/gsoc/gsoc.json',
-        'compete.json': '/compete/compete.json',
-        'events.json': '/events/events.json',
-        'resources.json': '/resources/resources.json',
-        'team.json': '/team/json/all_members.json',
-        'projects.json': '/projectsData.json'
-      };
-
-      const path = fileMap[filename];
-      if (path) {
-        const content = await fetchFile(path);
-        if (content) {
+      const loadFile = DATA_FILES[args.trim().toLowerCase()];
+      if (loadFile) {
+        try {
           return {
-            output: content,
+            output: JSON.stringify(await loadFile(), null, 2),
             type: 'info'
+          };
+        } catch {
+          return {
+            output: `cat: ${args}: Could not load file, try again later`,
+            type: 'error'
           };
         }
       }
@@ -97,8 +91,7 @@ export const COMMANDS = {
     description: 'List upcoming events',
     execute: async () => {
       try {
-        const res = await fetch('/events/events.json');
-        const data = await res.json();
+        const data = applyEventOverrides(await getEvents());
         const events = data.events?.slice(0, 5) || [];
         let output = `\nEVENTS & WORKSHOPS\n━━━━━━━━━━━━━━━━━━━━━━\n\n`;
         events.forEach((e, i) => {
@@ -115,8 +108,7 @@ export const COMMANDS = {
     description: 'List upcoming competitions',
     execute: async () => {
       try {
-        const res = await fetch('/compete/compete.json');
-        const data = await res.json();
+        const data = await getCompete();
         const comps = data.competitions?.slice(0, 5) || [];
         let output = `\nCOMPETITIONS\n━━━━━━━━━━━━━━━━\n\n`;
         comps.forEach((c, i) => {
@@ -133,8 +125,7 @@ export const COMMANDS = {
     description: 'List learning resources',
     execute: async () => {
       try {
-        const res = await fetch('/resources/resources.json');
-        const data = await res.json();
+        const data = await getResources();
         const categories = data.categories || [];
         let output = `\nLEARNING RESOURCES\n━━━━━━━━━━━━━━━━━━━━━━\n\n`;
         categories.forEach((c, i) => {
@@ -228,14 +219,17 @@ Type any command and press Enter!
     description: 'Meet our team',
     execute: async () => {
       try {
-        const res = await fetch('/team/json/all_members.json');
-        const data = await res.json();
+        const data = applyRoleOverrides(await getTeam());
         let output = `\nTEAM KAMAND PROMPT\n━━━━━━━━━━━━━━━━━━━━━\n\n`;
-        const roles = ['Coordinator', 'Co-coordinator', 'Mentor', 'Domain Lead'];
-        roles.forEach(role => {
-          const members = data.filter(m => m.position?.toLowerCase().includes(role.toLowerCase()));
+        const headings = {
+          'Coordinator': 'COORDINATOR',
+          'Co coordinators': 'CO-COORDINATORS',
+          'Domain Leads': 'DOMAIN LEADS',
+        };
+        Object.entries(headings).forEach(([role, heading]) => {
+          const members = data.roles.find(r => r.role === role)?.members || [];
           if (members.length > 0) {
-            output += `>  ${role.toUpperCase()}S\n`;
+            output += `>  ${heading}\n`;
             members.forEach(m => output += `    └─ ${m.name}\n`);
             output += `\n`;
           }
@@ -294,8 +288,7 @@ Join our community! Type 'join' to learn how.
     description: 'GSoC info',
     execute: async () => {
       try {
-        const res = await fetch('/gsoc/gsoc.json');
-        const data = await res.json();
+        const data = applyGsocOverrides(await getGsoc());
         const years = data.years || [];
         const totalSelections = years.reduce((acc, y) => acc + (y.selections?.length || 0), 0);
         let output = `\nGOOGLE SUMMER OF CODE\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\n`;
@@ -321,8 +314,7 @@ Join our community! Type 'join' to learn how.
     description: 'Our projects',
     execute: async () => {
       try {
-        const res = await fetch('/projectsData.json');
-        const projects = await res.json();
+        const projects = await getProjects();
         let output = `\nOUR PROJECTS\n━━━━━━━━━━━━━━━\n\n`;
         projects.forEach((p, i) => {
           output += `${i + 1}. ${p.title}\n   └─ ${p.description.substring(0, 80)}...\n\n`;

@@ -73,7 +73,7 @@ const ProjectShowcase = () => {
   return (
     <section
       ref={containerRef}
-      className="relative py-32 overflow-hidden bg-black font-mono"
+      className="relative py-32 overflow-hidden font-mono"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
@@ -97,7 +97,7 @@ const ProjectShowcase = () => {
           {projects.map((project, index) => (
             <div
               key={index}
-              className="project-item border-t border-white/10"
+              className="project-item border-t border-white/10 bg-black px-4"
             >
               {/* Main Row - Clickable */}
               <button
@@ -117,15 +117,17 @@ const ProjectShowcase = () => {
 
                   {/* Right: GitHub + Expand */}
                   <div className="flex items-center gap-4">
-                    <a
-                      href={project.Link || '#'}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="p-2 text-white/30 hover:text-white transition-colors"
-                    >
-                      <Github className="w-5 h-5" />
-                    </a>
+                    {project.Link && (
+                      <a
+                        href={project.Link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="p-2 text-white/30 hover:text-white transition-colors"
+                      >
+                        <Github className="w-5 h-5" />
+                      </a>
+                    )}
                     <ChevronDown
                       className={`w-5 h-5 text-white/30 transition-transform duration-300 ${expandedIndex === index ? 'rotate-180' : ''
                         }`}
@@ -148,15 +150,17 @@ const ProjectShowcase = () => {
                       <p className="text-white/50 text-sm md:text-base max-w-3xl leading-relaxed">
                         {project.description || 'No description available.'}
                       </p>
-                      <a
-                        href={project.Link || '#'}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 mt-4 text-sm text-white/60 hover:text-white transition-colors"
-                      >
-                        <ExternalLink className="w-4 h-4" />
-                        View on GitHub
-                      </a>
+                      {project.Link && (
+                        <a
+                          href={project.Link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 mt-4 text-sm text-white/60 hover:text-white transition-colors"
+                        >
+                          <ExternalLink className="w-4 h-4" />
+                          View on GitHub
+                        </a>
+                      )}
                     </div>
                   </motion.div>
                 )}

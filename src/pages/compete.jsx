@@ -2,12 +2,9 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Calendar, Clock, Terminal } from 'lucide-react';
 
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { getCompete } from '../api';
 
-
-gsap.registerPlugin(ScrollTrigger);
 
 const Compete = () => {
     const containerRef = useRef(null);
@@ -52,12 +49,12 @@ const Compete = () => {
     }, { scope: containerRef, dependencies: [loading] });
 
     if (loading) {
-        return <div className="min-h-screen bg-black flex items-center justify-center text-white/50 font-mono">Loading...</div>;
+        return <div className="min-h-screen flex items-center justify-center text-white/50 font-mono">Loading...</div>;
     }
 
     return (
 
-        <main ref={containerRef} className="min-h-screen bg-black font-mono pt-24 pb-16 relative">
+        <main ref={containerRef} className="min-h-screen font-mono pt-24 pb-16 relative">
             {/* Background decoration - Monochrome */}
             <div className="fixed inset-0 pointer-events-none opacity-10">
                 <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/5 blur-[100px] rounded-full" />

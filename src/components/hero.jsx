@@ -80,7 +80,7 @@ const HeroSection = () => {
   return (
     <section
       ref={containerRef}
-      className="relative min-h-screen w-full overflow-hidden flex items-center justify-center bg-black"
+      className="relative min-h-screen w-full overflow-hidden flex items-center justify-center"
     >
       {/* Animated Gradient Orbs */}
       <motion.div
@@ -107,7 +107,7 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.1 }}
-          className="inline-flex items-center gap-2 px-4 py-2 border border-white/20 mb-8 font-mono text-sm text-white/60"
+          className="inline-flex items-center gap-2 px-4 py-2 border border-white/20 mb-8 font-mono text-sm text-white/60 bg-black"
         >
           <Terminal className="w-4 h-4" />
           <span>$ cd /iit-mandi/programming-club</span>
@@ -158,7 +158,7 @@ const HeroSection = () => {
           </MagneticButton>
           <MagneticButton
             onClick={() => window.open('https://github.com/KamandPrompt', '_blank')}
-            className="px-8 py-4 border-2 border-white/50 text-white font-bold uppercase tracking-wider hover:bg-white hover:text-black transition-all"
+            className="px-8 py-4 border-2 border-white/50 bg-black text-white font-bold uppercase tracking-wider hover:bg-white hover:text-black transition-all"
             aria-label="View projects on GitHub"
           >
             $ cat projects
@@ -176,7 +176,7 @@ const HeroSection = () => {
             <motion.div
               key={stat.label}
               whileHover={{ scale: 1.05, borderColor: 'rgba(255,255,255,0.8)' }}
-              className="border border-white/20 p-4 sm:p-6 transition-all duration-300 group cursor-default"
+              className="border border-white/20 bg-black p-4 sm:p-6 transition-all duration-300 group cursor-default"
             >
               <stat.icon className="w-6 h-6 mx-auto mb-2 text-white/40 group-hover:text-white transition-colors" />
               <div className="text-2xl sm:text-4xl font-bold text-white mb-1 font-mono">

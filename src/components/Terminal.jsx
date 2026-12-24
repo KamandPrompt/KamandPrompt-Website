@@ -37,13 +37,9 @@ const Terminal = ({ isOpen, onClose }) => {
         setHistory(newHistory);
         setHistoryIndex(-1);
 
-        // Initial user command echo
-        const newOutput = [
-            ...output,
-            { type: 'command', content: `$ ${cmd}` }
-        ];
+        // Echo the typed command
+        setOutput(prev => [...prev, { type: 'command', content: `$ ${cmd}` }]);
 
-        // Process command
         // Process command
         Promise.resolve(handleSpecialCommands(cmd, newHistory))
             .then(result => {
@@ -60,7 +56,7 @@ const Terminal = ({ isOpen, onClose }) => {
 
                 if (result.type === 'navigate') {
                     navigate(result.route);
-                    setOutput([...newOutput, { type: 'success', content: result.output }]);
+                    setOutput(prev => [...prev, { type: 'success', content: result.output }]);
                     return;
                 }
 
