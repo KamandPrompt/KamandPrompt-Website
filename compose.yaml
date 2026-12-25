@@ -1,0 +1,7 @@
+services:
+  website:
+    build: .
+    image: kamandprompt-website
+    ports:
+      - "8080:80"
+    restart: unless-stopped

@@ -100,6 +100,21 @@ The settings are at the top of `src/components/AsciiBackground.jsx`. `CELL_W` an
 
 ## Deploying
 
+### With Docker
+
+You need Docker with the Compose plugin, but not Node.js.
+
+```bash
+docker compose up -d --build     # http://localhost:8080
+docker compose down              # stop it
+```
+
+Run the first command again after changing the code. To use another port, change `8080` in `compose.yaml`.
+
+The `Dockerfile` builds the site with Node.js, then serves it with nginx. The settings are in `nginx.conf`. The container only speaks HTTP, so on a public server put it behind something that handles HTTPS.
+
+### Without Docker
+
 Upload the contents of `dist/` to any static host. Send unknown URLs to `index.html`, or refreshing a page like `/teams` will show the host's own error page.
 
 Link previews use `public/img/social-preview.jpg` through the full URL in `index.html`. Update that URL if the site's address changes.
